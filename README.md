@@ -1,12 +1,45 @@
-# Shukurov.me
+# Shukurov.me · Google-inspired developer portfolio
 
-[Explore the portfolio](https://shukurov.me/) · [Projects](https://shukurov.me/projects) · [Images](https://shukurov.me/photos) · [Résumé](https://shukurov.me/resume) · [Research](https://shukurov.me/scholar)
+[**Open the live site**](https://shukurov.me/) · [Screenshot tour](docs/screenshots/README.md) · [Run locally](#run-locally) · [Make it yours](#make-it-yours)
 
-A search engine for my software projects. Type a project name or a technology, press `/` to focus search, or try “I’m Feeling Lucky”. Open a project to see its source, share a link or browse screenshots with the arrow keys.
+What if a personal website worked like the Google ecosystem? Search my projects, star your favorites in Drive, or open the fictional [Gmail-style inbox](https://shukurov.me/email) to read my invitation from the Museum of Unfinished Projects.
 
-Inspired by [gfolio](https://github.com/enjeck/gfolio) by Enjeck Cleopatra. The typography and motion also draw inspiration from [OFF+BRAND’s work on the Lando Norris site](https://www.itsoffbrand.com/our-work/lando-norris).
+<a href="https://shukurov.me/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.webp">
+    <img src="docs/screenshots/home.webp" alt="Shukurov.me with an illustrated San Francisco skyline, a project search bar and shortcuts to six portfolio apps" width="100%">
+  </picture>
+</a>
 
-[![Portfolio home with the illustrated Shukurov skyline and app shortcuts](public/preview.png)](https://shukurov.me/)
+On the homepage, press `/` to search. Try **`Swift`** for iPhone apps, **`Huffman`** for my compression paper or **`gravity`** to see what happens to my name.
+
+Built with React, TypeScript, Vite and Three.js. This independent portfolio runs without API keys or a Google account.
+
+Inspired by [gfolio](https://github.com/enjeck/gfolio) by Enjeck Cleopatra. The typography and motion take cues from [OFF+BRAND’s work on the Lando Norris site](https://www.itsoffbrand.com/our-work/lando-norris).
+
+## Screenshots
+
+| [Projects](https://shukurov.me/projects) | [Mail](https://shukurov.me/email) |
+| --- | --- |
+| ![Project cards with app screens, category filters and links to the source](docs/screenshots/projects.webp) | ![A Gmail-style inbox filled with fictional messages, including one from my future self](docs/screenshots/mail.webp) |
+
+| [Drive](https://shukurov.me/drive) | [Fakipedia](https://shukurov.me/about) |
+| --- | --- |
+| ![Drive view of projects by folder and technology with a star next to each entry](docs/screenshots/drive.webp) | ![A Wikipedia-inspired article about how I built my projects](docs/screenshots/fakipedia.webp) |
+
+| [3D Lab](https://shukurov.me/lab) | [Paper Route](https://shukurov.me/?egg=flight) |
+| --- | --- |
+| ![An interactive chrome and violet knot beside my name in the WebGL lab](docs/screenshots/lab.webp) | ![A paper plane over the bay at the start of the hidden letter collection game](docs/screenshots/paper-route.webp) |
+
+### On a phone
+
+<p>
+  <a href="https://shukurov.me/"><img src="docs/screenshots/phone-search.webp" width="32%" alt="Mobile homepage with a playable skyline and project search"></a>
+  <a href="https://shukurov.me/photos"><img src="docs/screenshots/phone-images.webp" width="32%" alt="Mobile project gallery with screenshot search and album filters"></a>
+  <a href="https://shukurov.me/?egg=1998"><img src="docs/screenshots/phone-1998.webp" width="32%" alt="The 1998 edition with a working search bar and a directory of projects"></a>
+</p>
+
+[See all 20 screenshots](docs/screenshots/README.md) · [Try the Maps quiz](https://shukurov.me/maps) · [Explore Scholar](https://shukurov.me/scholar) · [Read my résumé](https://shukurov.me/resume)
 
 ## Selected work
 
@@ -32,6 +65,11 @@ In [Projects](https://shukurov.me/projects), select a cover to open its album or
 
 The [gallery](https://shukurov.me/photos) has 35 images across 12 projects. Filter by project or search the captions. Open one to swipe, step through the album with the arrow keys, or copy a [link to that exact frame](https://shukurov.me/photos?project=poppi-over-the-edge&screen=4). The grids use small WebP previews. Full-size images load on demand.
 
+[![All eight earlier projects with paired screenshots, from Paris Travel Guide to Poppi Over the Edge](docs/screenshots/earlier-projects.webp)](https://shukurov.me/#earlier-projects)
+
+<details>
+<summary>Where the earlier project images came from</summary>
+
 | Older project | Where the images came from |
 | --- | --- |
 | [Paris Travel Guide](https://github.com/jasurshukurov/paris-travel-guide-app) | Desktop and mobile captures with a fictional itinerary, budget and forecast. |
@@ -43,18 +81,37 @@ The [gallery](https://shukurov.me/photos) has 35 images across 12 projects. Filt
 | [Izohli Lug‘at](https://github.com/jasurshukurov/izohli_lugat) | Original screenshots from an earlier Android release. |
 | [Poppi Over the Edge](https://github.com/jasurshukurov/Poppi-Over-the-Edge) | The archived mountain scene and offline browser captures using the original game components and a fallback font. |
 
+</details>
+
 ## Run locally
 
-Use Node.js 24 or newer and npm. The portfolio runs without API keys.
+Use Node.js 24 or newer and npm.
 
 ```sh
+git clone https://github.com/jasurshukurov/shukurov.me-portfolio.git
+cd shukurov.me-portfolio
 npm ci
 npm start
 ```
 
-Vite prints the local address. The project registry lives in `src/data/projects.ts`, the screenshot captions in `src/features/projects/screens.ts` and the app routes in `src/directory.ts`.
+Open the local address Vite prints in the terminal.
 
-Work history and preprints live in `src/data/experience.ts` and `src/data/research.ts`. After editing the résumé, run `npm run resume:pdf` with Playwright Chromium installed. Check the one-page output in `public/resume.pdf`. Run `npm run previews` to refresh the five sharing cards. Both generators read the local build in a fresh browser.
+## Make it yours
+
+Looking for personal website ideas? Try building a few views of the same project list. I enter a project once and add its screenshots. Visitors can then find it in Search, star it in Drive, browse it in Images or ask the local guide about it.
+
+| To change | Start here |
+| --- | --- |
+| Public links, contact details and app names | [Profile and app directory](src/directory.ts) |
+| Project descriptions, repositories, technologies and featured work | [Project registry](src/data/projects.ts) and [search aliases](src/search.ts) |
+| Project screenshots | [Full-size WebP files and previews](src/images) and [captions, image dimensions and sources](src/features/projects/screens.ts) |
+| The skyline, wordmark and color palette | [Doodle](src/features/layout/Doodle.tsx), [logo](src/features/layout/logo.tsx) and [theme variables](src/shared/theme/variables.css) |
+| Work history and publications | [Experience](src/data/experience.ts) and [research](src/data/research.ts) |
+| Public biography and fictional inbox | [Fakipedia](src/Wiki.tsx) and [sample messages](src/data/mail.ts) |
+
+Start by editing one project and its matching album. Keep their IDs in sync. The first two images become its cover. Use public screenshots or demo data, and label sample output clearly.
+
+Before publishing your own version, replace my name, domain, site metadata, artwork and contact links throughout the project, including [the HTML template](index.html) and [the page generator](scripts/pages.mjs). Review the [license and credits](#credits-and-license). With Playwright Chromium installed, run `npm run resume:pdf` and `npm run previews` to regenerate the résumé PDF and five sharing images. Check the exported files and refresh the README screenshots before you publish.
 
 ## Test and build
 
