@@ -1,0 +1,196 @@
+.maps {
+  --water: #abe0ff;
+  --land: #fbfbef;
+  --edge: #abbfa6;
+  --pin: #d92f26;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding: 36px var(--gutter) 80px;
+}
+[data-theme="dark"] .maps {
+  --water: #16344c;
+  --land: #456453;
+  --edge: #89a394;
+  --pin: #ff6253;
+}
+.map-title,
+.quiz-score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.map-title {
+  margin-bottom: 24px;
+}
+.map-title svg {
+  font-size: 32px;
+  color: #3285db;
+}
+.map-title h1 {
+  font-size: 26px;
+  font-weight: 650;
+}
+.map-title span {
+  font-size: 15px;
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+  color: var(--muted);
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 30%);
+  align-items: start;
+  gap: 24px;
+}
+.atlas {
+  position: relative;
+  aspect-ratio: 2;
+  background: var(--water);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.atlas > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.atlas > svg > g {
+  transition: transform 0.6s cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+.land {
+  fill: var(--land);
+  stroke: var(--edge);
+  stroke-width: 0.23;
+}
+.map-pin {
+  position: absolute;
+  color: var(--pin);
+  transition:
+    left 0.6s,
+    top 0.6s;
+  transform: translate(-50%, -94%);
+}
+.map-pin svg {
+  fill: currentColor;
+  stroke: white;
+  stroke-width: 1.5;
+  display: block;
+  font-size: clamp(20px, 3vw, 42px);
+  filter: drop-shadow(0 3px 3px #0004);
+}
+.map-pin::after {
+  position: absolute;
+  content: "";
+  width: 23%;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 50%;
+  top: 29%;
+  left: 39%;
+}
+.atlas button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.atlas > span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px;
+}
+.quiz-score {
+  color: var(--muted);
+  font-size: 14px;
+  justify-content: space-between;
+}
+.quiz h2 {
+  margin: 20px 0 8px;
+  font-size: clamp(21px, 2vw, 32px);
+}
+.clue {
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: underline;
+  padding-block: 7px;
+}
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.choices button {
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  min-height: 44px;
+  text-align: left;
+  padding: 6px 14px;
+}
+.choices button:enabled:hover {
+  background: var(--hover);
+}
+.choices button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.choices .correct {
+  background: #cdf3d7;
+  color: #124326;
+}
+.choices .incorrect {
+  background: #ffd5cf;
+  color: #6a1610;
+}
+.quiz p,
+.quiz ol {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.quiz p:empty {
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .maps {
+    max-width: 760px;
+    padding-top: 18px;
+  }
+  .map-layout {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .quiz {
+    padding: 18px;
+  }
+  .quiz h2 {
+    margin: 10px 0 4px;
+  }
+  .map-title {
+    margin-bottom: 16px;
+  }
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .choices button {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  .atlas button {
+    right: 6px;
+    bottom: 6px;
+    width: 36px;
+    height: 36px;
+  }
+}

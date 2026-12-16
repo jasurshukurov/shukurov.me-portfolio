@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <rect width="80" height="80" rx="15" fill="#181a13"/>
+  <!-- Open the counters and diagonal slightly for tab sizes. -->
+  <g transform="matrix(1 0 -.35 1 17 20)" fill="#d3ff33">
+    <path d="M2 0H35L25 10V30L15 40H5L0 35V23H9V30H15V10H2Z"/>
+    <path d="M30 11 41 0H58V9H40V15H53L58 20V31L49 40H21L30 31H48V25H35L30 20Z"/>
+  </g>
+</svg>

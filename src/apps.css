@@ -1,0 +1,227 @@
+.launcher {
+  position: relative;
+}
+.launcher > .icon {
+  border-radius: 50%;
+}
+.launcher > .icon:is(:hover, [aria-expanded="true"]) {
+  background: var(--hover);
+}
+.app-list,
+.dock {
+  display: grid;
+  justify-content: center;
+}
+.app-list {
+  position: absolute;
+  z-index: 5;
+  right: -50px;
+  top: calc(100% + 10px);
+  width: min(330px, 90vw);
+  padding: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 10px 40px #14170722;
+}
+.app-list a,
+.dock a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 560;
+  font-size: 13px;
+  border-radius: 17px;
+}
+.app-list a {
+  padding: 15px 1px;
+}
+.app-list a[aria-current] {
+  font-weight: 750;
+  background: var(--bg);
+}
+.app-list a:hover {
+  background: var(--hover);
+}
+.dock {
+  grid-template-columns: repeat(6, min(15vw, 91px));
+  margin-top: 42px;
+}
+.dock a span {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 6px #272c1907;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 1.7, 0.4, 1),
+    background 0.24s;
+}
+.dock a:hover span {
+  background: var(--hover);
+  transform: translateY(-5px) rotate(-7deg);
+}
+.glyph {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.dock .glyph {
+  width: 26px;
+  height: 26px;
+}
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.image-grid button {
+  text-align: left;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.image-grid span:not(.art-print) {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px;
+  font-weight: 700;
+}
+.art-print {
+  width: 100%;
+  display: block;
+  transition: transform 0.45s;
+}
+.image-grid button:hover .art-print {
+  transform: scale(1.05);
+}
+.stack-find {
+  padding: 0 18px !important;
+  margin-bottom: 24px;
+  max-width: 600px;
+}
+.stack-item {
+  border-top: 1px solid var(--line);
+  padding: 2px 0;
+}
+.stack-item summary,
+.stack-item button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+.stack-item summary::-webkit-details-marker {
+  display: none;
+}
+.stack-item summary:hover,
+.stack-item button:hover {
+  background: var(--hover);
+}
+.stack-item summary span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.stack-item[open] summary svg {
+  rotate: 180deg;
+}
+.stack-item div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.stack-item button {
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.stack-item .preview {
+  width: 65px;
+  border-radius: 6px;
+}
+@media (max-width: 600px) {
+  .dock {
+    margin-top: 32px;
+  }
+  .dock a {
+    font-size: 11px;
+  }
+  .dock a span {
+    width: 46px;
+    height: 46px;
+  }
+  .image-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-list {
+    animation: pop 0.22s both;
+    transform-origin: 78% 0;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+  .dock a {
+    animation: hop 0.58s 0.27s both cubic-bezier(0.32, 0.89, 0.42, 1.35);
+  }
+  .dock a:nth-child(2) {
+    animation-delay: 0.33s;
+  }
+  .dock a:nth-child(3) {
+    animation-delay: 0.39s;
+  }
+  .dock a:nth-child(4) {
+    animation-delay: 0.45s;
+  }
+  .dock a:nth-child(6) {
+    animation-delay: 0.57s;
+  }
+  .dock a:nth-child(5) {
+    animation-delay: 0.51s;
+  }
+  @keyframes hop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.8);
+    }
+  }
+}
+
+@media (max-width: 410px) {
+  .dock a {
+    font-size: 10.5px;
+  }
+  .dock a span {
+    width: 43px;
+    height: 43px;
+  }
+  .dock a .glyph {
+    width: 23px;
+    height: 23px;
+  }
+}
+@media (max-width: 355px) {
+  .dock {
+    grid-template-columns: repeat(3, 78px);
+    row-gap: 14px;
+  }
+  .dock a {
+    font-size: 12px;
+  }
+}

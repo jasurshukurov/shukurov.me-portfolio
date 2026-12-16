@@ -1,0 +1,166 @@
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --blue: #3779ed;
+  --red: #ec4d3e;
+  --green: #27a65c;
+  --gold: #f8b817;
+  --ink: #5877a7;
+  --trail: #77a5e8;
+  --cloud: #dcecff;
+  --haze: #c0dcfa;
+  --bridge: #ef5944;
+  --foliage: #7ccb74;
+  --tower: #8cbcf6;
+  --shade: #538ee2;
+  --windows: #f9f9ef;
+  --water: #84bef2;
+}
+
+:global([data-theme="dark"]) .logo {
+  --blue: #6ba3ff;
+  --red: #ff776a;
+  --green: #4fc486;
+  --gold: #ffca45;
+  --ink: #92a7d8;
+  --trail: #6292dc;
+  --cloud: #2a3955;
+  --haze: #314670;
+  --bridge: #fa7059;
+  --foliage: #328676;
+  --tower: #537bc6;
+  --shade: #385b9f;
+  --windows: #ffd970;
+  --water: #5689d4;
+}
+
+.night,
+:global([data-theme="dark"]) .day {
+  opacity: 0;
+}
+
+:global([data-theme="dark"]) .night {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .day,
+  .night {
+    transition: opacity 0.45s;
+  }
+
+  .letters > * {
+    animation: land 0.62s cubic-bezier(0.18, 0.84, 0.27, 1.22) backwards;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .letters > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .letters > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .letters > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  .letters > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+  .letters > :nth-child(6) {
+    animation-delay: 225ms;
+  }
+  .letters > :nth-child(7) {
+    animation-delay: 270ms;
+  }
+  .letters > :nth-child(8) {
+    animation-delay: 315ms;
+  }
+
+  .clouds path {
+    animation: drift 4.4s ease-in-out;
+    transition: transform 1.4s cubic-bezier(0.18, 0.84, 0.27, 1);
+  }
+  .clouds path:nth-child(2) {
+    --drift: 9px;
+  }
+  .logo:hover .clouds path:nth-child(odd) {
+    transform: translateX(-7px);
+  }
+  .logo:hover .clouds path:nth-child(even) {
+    transform: translateX(8px);
+  }
+
+  .ripples path {
+    animation: tide 2.2s ease-in-out 2;
+  }
+  .ripples path:nth-child(2) {
+    --tide: -5px;
+  }
+  .logo:hover .ripples path {
+    animation-name: swell;
+  }
+
+  @supports (view-timeline: --doodle) {
+    .logo {
+      view-timeline: --doodle;
+    }
+    .sky {
+      animation: parallax linear both;
+      animation-timeline: --doodle;
+      animation-range: cover 55% cover 100%;
+    }
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(var(--drift, -9px));
+  }
+}
+
+@keyframes tide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(var(--tide, 5px));
+  }
+}
+
+@keyframes swell {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-30px);
+  }
+}
