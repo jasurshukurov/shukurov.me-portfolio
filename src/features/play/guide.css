@@ -1,0 +1,120 @@
+body:has(.guide[open]) {
+  overflow: hidden;
+}
+.guide {
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: none;
+  width: min(94vw, 530px);
+  max-width: 94vw;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  border-radius: 24px;
+  box-shadow: 0 24px 96px #0512304d;
+}
+.guide::backdrop {
+  background: #07142e99;
+  backdrop-filter: blur(5px);
+}
+.guide > div {
+  padding: clamp(20px, 4vw, 32px);
+}
+.guide .icon {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 20px;
+}
+.guide h2 {
+  font-size: 30px;
+}
+.guide dl {
+  margin: 16px 0 26px;
+}
+.guide dl > div,
+.guide a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 39px;
+  font-size: 14px;
+}
+.guide dt {
+  min-width: 64px;
+}
+.guide kbd {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-bottom-width: 3px;
+  min-width: 28px;
+  padding: 4px 6px;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.guide dd,
+.guide h3 {
+  margin: 0;
+}
+.guide h3 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.guide p {
+  font-size: 14px;
+  margin: 6px 0 12px;
+  color: var(--muted);
+}
+.guide ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.guide li + li {
+  border-top: 1px solid var(--line);
+}
+.guide a {
+  display: grid;
+  grid-template-columns: minmax(38%, auto) 1fr auto;
+  gap: 6px;
+  padding: 6px;
+  min-height: 45px;
+  border-radius: 6px;
+}
+.guide a:hover,
+.guide button:hover {
+  background: var(--hover);
+}
+.guide a b {
+  font-weight: 680;
+}
+.guide a span {
+  color: var(--muted);
+}
+@media (max-width: 455px) {
+  .guide dl > div {
+    padding-block: 4px;
+  }
+  .guide a {
+    grid-template-columns: 1fr auto;
+    gap: 2px;
+    padding-block: 9px;
+  }
+  .guide a svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .guide a span {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide[open] {
+    animation: reveal 0.25s ease-out;
+  }
+}

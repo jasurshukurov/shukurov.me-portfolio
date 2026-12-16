@@ -3,7 +3,7 @@ import styles from "./Doodle.module.css";
 
 function Wordmark({ compact }: { compact: boolean }) {
   return (
-    <g className={compact ? undefined : styles.letters}>
+    <g data-letters="" className={compact ? undefined : styles.letters}>
       <path
         fill="var(--blue)"
         d="M172 83l-11 5c-3-7-8-11-16-11-8 0-14 4-14 11 0 6 5 9 17 13 15 4 26 10 26 25 0 15-12 25-28 25-15 0-26-9-30-22l12-5c3 10 9 15 18 15 9 0 15-5 15-12 0-7-5-10-18-14-17-5-25-12-25-24 0-14 12-24 27-24 13 0 23 7 27 18Z"

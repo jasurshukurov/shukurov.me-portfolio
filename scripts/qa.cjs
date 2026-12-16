@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium, webkit } = require("playwright");
 const axe = require("axe-core");
+const { PROJECTS } = require("../src/data/projects.ts");
 
 const origin = "https://shukurov.me";
 const live = process.env.QA_LIVE === "1";
@@ -33,7 +34,7 @@ async function exercise(engine, width, height, mobile) {
   const name = engine.name() + "-" + width;
   const browser = await engine.launch({ timeout: 90000 });
   try {
-    const page = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width, height },
       colorScheme: "light",
       reducedMotion: "reduce",
@@ -41,6 +42,7 @@ async function exercise(engine, width, height, mobile) {
       hasTouch: mobile,
       serviceWorkers: "block",
     });
+    const page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(45000);
     if (!live) await page.route("**/*", localBuild);
@@ -176,6 +178,10 @@ async function exercise(engine, width, height, mobile) {
       await press("Escape");
       await closed();
       assert.equal(param("project"), null);
+      assert.ok(
+        await input.evaluate((el) => el.matches(":focus")),
+        "Return focus to search after opening a suggestion",
+      );
       await input.fill("Python");
       await input.press("Enter");
       await page.locator(".results .project-card").first().waitFor();
@@ -242,7 +248,7 @@ async function exercise(engine, width, height, mobile) {
     await check("gallery", async () => {
       await route("/projects", ".project-card");
       await theme(false);
-      const repos = ["jarvis-assistant-omi", "GMAT-free-prep-app", "edit-my-run-strava", "FootballQuiz"];
+      const repos = PROJECTS.map((p) => p.repository);
       for (let i = 0; i < repos.length; i++) {
         const card = cards.nth(i);
         if (i === 3)
@@ -251,7 +257,7 @@ async function exercise(engine, width, height, mobile) {
         await dialog.waitFor();
         const source = dialog.locator('a[href^="https://github.com/"]');
         assert.equal(await source.getAttribute("href"), "https://github.com/jasurshukurov/" + repos[i]);
-        const count = [3, 3, 4, 3][i];
+        const count = [3, 3, 4, 3, 4, 2, 2, 2, 2, 2, 4, 4][i];
         if (i === 3) {
           assert.equal(param("project"), "football-quiz");
           assert.equal(await dialog.locator(".play").getAttribute("href"), "https://footballtrivia.app/");
@@ -270,10 +276,18 @@ async function exercise(engine, width, height, mobile) {
             await img.decode();
           });
           assert.ok(
-            await image.evaluate((img) => img.naturalWidth > 400 && img.naturalHeight > img.naturalWidth),
+            await image.evaluate(
+              (img) =>
+                img.naturalWidth > 400 &&
+                img.naturalWidth === Number(img.getAttribute("width")) &&
+                img.naturalHeight === Number(img.getAttribute("height")),
+            ),
           );
+          assert.equal(param("screen"), String(n + 1));
           seen.add(await image.getAttribute("src"));
           if (i === 3 && n === 1) await inspect("lineup");
+          if (i === 4 && n === 1) await inspect("paris");
+          if (i === 11 && n === 2) await inspect("poppi");
           if (n === 0) await press("ArrowRight");
           else await dialog.locator(".screen-next").click();
         }
@@ -281,6 +295,7 @@ async function exercise(engine, width, height, mobile) {
         assert.equal(await image.getAttribute("src"), [...seen][0]);
         await press("Escape");
         await view.waitFor();
+        assert.equal(param("screen"), null);
         await press("Escape");
         await closed();
       }
@@ -303,6 +318,7 @@ async function exercise(engine, width, height, mobile) {
         "/stack",
         "/lab",
         "/chat",
+        "/scholar",
         "/resume",
       ]) {
         assert.ok(links.includes(dest), "Missing launcher link " + dest);
@@ -340,7 +356,41 @@ async function exercise(engine, width, height, mobile) {
 
     await check("photos", async () => {
       await route("/photos", ".image-grid");
+      await expectCount(".photo-frame", 35);
       await inspect("images");
+      await page.locator(".photo-search input").fill("no image has this caption");
+      await page.locator(".photos .empty button").click();
+      assert.ok(await page.locator(".photo-search input").evaluate((el) => el.matches(":focus")));
+      const filter = page.locator(".photo-album select");
+      await filter.selectOption("poppi-over-the-edge");
+      await expectCount(".photo-frame", 4);
+      await page.locator(".photo-search input").fill("binoculars");
+      await expectCount(".photo-frame", 1);
+      await page.locator(".photo-frame").click();
+      await dialog.locator(".screen-view").waitFor();
+      assert.equal(param("screen"), "4");
+      assert.equal(
+        await dialog.locator(".open-image").getAttribute("href"),
+        await dialog.locator(".screen-view img").getAttribute("src"),
+      );
+      await dialog.locator(".copy-screen").click();
+      const shared = await page.evaluate(() => window.copiedURL);
+      assert.equal(shared, origin + "/photos?project=poppi-over-the-edge&screen=4");
+      await press("Home");
+      await page.waitForURL((u) => u.searchParams.get("screen") === "1");
+      await press("End");
+      await page.waitForURL((u) => u.searchParams.get("screen") === "4");
+      await press("Escape");
+      await closed();
+      assert.equal(await filter.inputValue(), "poppi-over-the-edge");
+      await page.goto(shared);
+      await dialog.locator("img[alt*='macaws']").waitFor();
+      await dialog.locator(".screen-actions button").first().click();
+      await dialog.locator(".view-screens").waitFor();
+      await inspect("archive");
+      await dialog.locator(".project-close").click();
+      await closed();
+      assert.equal(page.url(), origin + "/photos");
     });
 
     await check("stack", async () => {
@@ -480,6 +530,33 @@ async function exercise(engine, width, height, mobile) {
       await closed();
     });
 
+    await check("cross-tab drafts", async () => {
+      await route("/email", ".mail-open");
+      const other = await page.context().newPage();
+      try {
+        if (!live) await other.route("**/*", localBuild);
+        await other.goto(origin + "/email");
+        await other.locator(".mail-compose").waitFor();
+        await page.locator(".mail-compose").click();
+        await page.locator(".mail-editor input").fill("Multi-tab demo");
+        await page.locator(".mail-save").click();
+        await closed();
+        await other.locator(".mail-star").first().click();
+        await other.locator(".mail-nav button").filter({ hasText: "Drafts" }).click();
+        await other.locator(".mail-open").filter({ hasText: "Multi-tab demo" }).click();
+        await page.locator(".mail-nav button").filter({ hasText: "Drafts" }).click();
+        await page.locator(".mail-open").filter({ hasText: "Multi-tab demo" }).click();
+        await page.locator(".mail-discard").click();
+        await closed();
+        await other.locator(".mail-save").click();
+        await other.locator(".mail-empty").waitFor();
+        await page.reload();
+        await page.locator(".mail-empty").waitFor();
+      } finally {
+        await other.close();
+      }
+    });
+
     await check("maps", async () => {
       await route("/maps", ".choices button");
       await inspect("maps");
@@ -520,6 +597,12 @@ async function exercise(engine, width, height, mobile) {
       await expectCount('.turns a[href^="/projects?project="]', 2);
       assert.equal(await ask.inputValue(), "");
       await inspect("chat");
+      await ask.fill("paper plane");
+      await ask.press("Enter");
+      await page.locator('.turns a[href="/?egg=flight"]').waitFor();
+      await ask.fill("2404.08669");
+      await ask.press("Enter");
+      await page.locator('.turns a[href="/scholar#shukurov2024patternrank"]').waitFor();
       await page.locator(".ask-head button").click();
       await page.locator(".ask-intro").waitFor();
       await expectCount(".turns .question", 0);
@@ -527,6 +610,16 @@ async function exercise(engine, width, height, mobile) {
 
     await check("resume", async () => {
       await route("/resume", ".docs .sheet");
+      assert.doesNotMatch(
+        await page.locator(".sheet").innerText(),
+        /education|university|college|GPA|degree/i,
+      );
+      await expectCount(".sheet-role", 5);
+      assert.equal(await page.locator(".docs-bar a[download]").getAttribute("href"), "/resume.pdf");
+      assert.equal(
+        await page.locator('.contact-line a[href*="linkedin"]').getAttribute("href"),
+        "https://www.linkedin.com/in/jasurshukurov/",
+      );
       await page.locator(".docs-bar button").click();
       assert.ok(await page.evaluate(() => window.printCalled));
       await inspect("resume");
@@ -535,6 +628,113 @@ async function exercise(engine, width, height, mobile) {
       await project.click();
       await dialog.waitFor();
       assert.equal(page.url(), origin + expected);
+    });
+
+    await check("scholar", async () => {
+      await route("/", "#project-search input");
+      await input.fill("PatternRank");
+      await input.press("Enter");
+      await page.locator(".scholar").waitFor();
+      assert.equal(url().hash, "#shukurov2024patternrank");
+      await expectCount(".paper-entry", 2);
+      await inspect("scholar");
+      const ids = ["2404.08669", "2404.00043"];
+      for (const [i, id] of ids.entries()) {
+        const entry = page.locator(".paper-entry").nth(i);
+        assert.equal(await entry.locator("h2 a").getAttribute("href"), "https://arxiv.org/abs/" + id);
+        await entry.locator("summary").click();
+        await entry.locator(".bib-panel button").click();
+        await entry.locator(".bib-panel button", { hasText: "Copied" }).waitFor();
+        assert.ok((await page.evaluate(() => window.copiedURL)).includes("10.48550/arXiv." + id));
+        if (i === 0) await inspect("citation");
+        await entry.locator("summary").click();
+      }
+      await route("/", "#project-search input");
+      await input.fill("https://arxiv.org/abs/2404.00043");
+      await page.locator(".paper-suggestion").click();
+      await page.locator("#shukurov2024accessibility:focus").waitFor();
+      assert.equal(url().hash, "#shukurov2024accessibility");
+    });
+
+    await check("paper-route", async () => {
+      await route("/", "button.doodle-play");
+      await theme(false);
+      await page.locator("button.doodle-play").click();
+      const game = page.locator(".paper-route");
+      await game.waitFor();
+      assert.equal(param("egg"), "flight");
+      assert.ok(await game.locator("input").isChecked(), "Respect the visitor’s reduced-motion preference");
+      await inspect("paper-route");
+      await game.getByText("Start flight").click();
+      await game.getByRole("button", { name: "Pause flight" }).click();
+      await game.getByRole("button", { name: "Resume", exact: true }).click();
+      if (!mobile) {
+        const high = game.locator(".lane-buttons button").first();
+        await high.focus();
+        await press("Space");
+        assert.equal(await high.getAttribute("aria-pressed"), "true");
+        assert.equal(await game.locator(".postmarks .caught, .postmarks .missed").count(), 0);
+      }
+      for (let i = 0; i < 10; i++) {
+        const guide = game.locator(".flight-guide");
+        await guide.filter({ hasText: "Letter " + (i + 1) + " of 10" }).waitFor();
+        const hint = await guide.locator("b").innerText();
+        const index = ["High", "Middle", "Low"].indexOf(hint);
+        assert.ok(index >= 0);
+        if (mobile) {
+          const box = await game.locator(".flight-board").boundingBox();
+          await page.touchscreen.tap(box.x + box.width * 0.55, box.y + box.height * (0.19 + 0.276 * index));
+        } else await press(String(index + 1));
+        await game.locator('.lane-buttons [aria-pressed="true"]', { hasText: hint }).waitFor();
+        if (i === 1) await inspect("letter");
+        await game.getByRole("button", { name: "Catch", exact: true }).click();
+      }
+      await game.getByText("Perfect delivery!").waitFor();
+      assert.match(await game.locator(".flight-score").innerText(), /10 \/ 10/);
+      await inspect("postcard");
+      await game.getByText("Open receipt").click();
+      await page.locator(".mail-detail").waitFor();
+      assert.match(await page.locator(".mail-detail h2").textContent(), /10 of 10/);
+      await inspect("receipt");
+      await page.locator(".mail-search input").fill("Bay Air Mail");
+      assert.equal(param("postcard"), null);
+      await page.reload();
+      await page.locator(".mail-heading").waitFor();
+      await page.locator(".mail-open").filter({ hasText: "Bay Air Mail" }).click();
+      await page.locator('.mail-route-links a[href*="1998"]').click();
+      await page.locator(".retro").waitFor();
+      await inspect("retro");
+      await page.locator(".retro-tool [aria-pressed]").click();
+      await page.locator("#retro-search").fill("swift");
+      await page.locator("#retro-search").press("Enter");
+      await expectCount(".retro-results li", 2);
+      await inspect("retro-night");
+      await press("Escape");
+      await expectCount(".retro-results li", total);
+      await press("Escape");
+      await page.locator(".doodle-play").waitFor();
+      await input.fill("paper plane");
+      await input.press("Enter");
+      await game.waitFor();
+      await press("Escape");
+      await closed();
+      await page.waitForURL(origin + "/");
+    });
+
+    await check("guide", async () => {
+      await route("/", "#project-search");
+      await press("?");
+      await page.locator("dialog.guide").waitFor();
+      await inspect("guide");
+      await press("Escape");
+      await closed();
+      await page.locator(".launcher button").first().click();
+      await page.locator(".guide-button").click();
+      await page.locator('dialog.guide a[href*="gravity"]').click();
+      await page.locator(".quiet").waitFor();
+      await inspect("reduced");
+      await press("Escape");
+      await expectCount(".quiet", 0);
     });
 
     await check("shortcuts", async () => {

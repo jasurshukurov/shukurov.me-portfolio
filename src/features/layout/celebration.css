@@ -35,6 +35,20 @@
     21px Anton,
     sans-serif;
 }
+.quiet {
+  font-size: 14px;
+  gap: 12px;
+  width: min(350px, calc(100vw - 32px));
+  white-space: normal;
+}
+.quiet a {
+  white-space: nowrap;
+  color: #d3ff33;
+}
+.quiet button {
+  font-size: 24px;
+  flex: none;
+}
 .goal a,
 .goal button {
   display: flex;

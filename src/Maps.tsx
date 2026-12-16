@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { FiArrowRight, FiGlobe, FiMapPin, FiRefreshCw, FiZoomIn, FiZoomOut } from "react-icons/fi";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
@@ -115,6 +115,7 @@ const Land = memo(function Land() {
 });
 
 export default function Maps() {
+  const question = useRef<HTMLHeadingElement>(null);
   const [game, setGame] = useState(start);
   const [round, setRound] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -133,6 +134,7 @@ export default function Maps() {
     [zoomed, city],
   );
   function next() {
+    requestAnimationFrame(() => question.current?.focus({ preventScroll: true }));
     setHint(false);
     setZoomed(false);
     if (end) {
@@ -181,8 +183,19 @@ export default function Maps() {
             Round {round + 1} of {game.length}
             <strong>{score} correct</strong>
           </div>
-          <h2 aria-live="polite">
-            {end ? `You got ${score} out of ${game.length}!` : "Which city is this?"}
+          <h2 ref={question} tabIndex={-1}>
+            {end ? (
+              `You got ${score} out of ${game.length}!`
+            ) : (
+              <>
+                <span className="sr-only">
+                  Round {round + 1} of {game.length}. The pin is near {Math.round(Math.abs(city.y))} degrees{" "}
+                  {city.y < 0 ? "south" : "north"}, {Math.round(Math.abs(city.x))} degrees{" "}
+                  {city.x < 0 ? "west" : "east"}.{" "}
+                </span>
+                Which city is this?
+              </>
+            )}
           </h2>
           {end ? (
             <ol>
@@ -197,7 +210,11 @@ export default function Maps() {
               <button className="clue" aria-expanded={hint} onClick={() => setHint(!hint)}>
                 {hint ? "Hide clue" : "Give me a clue"}
               </button>
-              {(hint || picked) && <p className="map-clue">{city.hint}</p>}
+              {(hint || picked) && (
+                <p className="map-clue" aria-live="polite">
+                  {city.hint}
+                </p>
+              )}
               <div className="choices">
                 {options.map(({ name }) => (
                   <button

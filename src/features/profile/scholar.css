@@ -1,0 +1,212 @@
+.scholar {
+  --paper-link: #1954a8;
+  --paper-label: #216549;
+  max-width: 1120px;
+  padding: clamp(34px, 5vw, 78px) var(--gutter) clamp(42px, 6vw, 100px);
+  margin: auto;
+}
+[data-theme="dark"] .scholar {
+  --paper-link: #a1c5ff;
+  --paper-label: #a2deb9;
+}
+.scholar-heading,
+.scholar-intro,
+.scholar a:not(h2 a),
+.paper-actions,
+.paper-actions summary,
+.bib-panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scholar-heading .glyph {
+  width: 54px;
+  height: 54px;
+}
+.scholar-heading h1 {
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+}
+.scholar-intro {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  margin-top: 24px;
+  padding-bottom: 14px;
+}
+.scholar p {
+  margin: 0;
+}
+.scholar-intro p {
+  color: var(--muted);
+  font-weight: 560;
+}
+.scholar-intro a,
+.scholar-resume {
+  color: var(--paper-link);
+  font-weight: 600;
+  font-size: 15px;
+  min-height: 40px;
+}
+.scholar a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.paper-entry {
+  display: grid;
+  grid-template-columns: clamp(164px, 20vw, 236px) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 50px);
+  padding: 34px 0 26px;
+  border-top: 1px solid var(--line);
+}
+.paper-art {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.paper-topic {
+  font:
+    650 12px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.paper-entry:target {
+  scroll-margin-block: 14px;
+  border-top-color: var(--paper-link);
+}
+.paper-entry:target .paper-topic {
+  color: var(--paper-link);
+}
+.paper-entry h2 {
+  font-size: clamp(22px, 2.15vw, 29px);
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 7px 0 9px;
+  color: var(--paper-link);
+  text-wrap: pretty;
+}
+.paper-byline {
+  font-size: 14px;
+  color: var(--paper-label);
+  line-height: 1.55;
+}
+.paper-entry .paper-description {
+  line-height: 1.52;
+  margin: 15px 0 9px;
+  text-wrap: pretty;
+}
+.paper-actions {
+  flex-wrap: wrap;
+  color: var(--paper-link);
+  margin-left: -10px;
+  gap: 4px;
+}
+.paper-actions a,
+.paper-actions summary,
+.bib-panel button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 650;
+  border-radius: 10px;
+}
+.scholar .paper-actions a:hover,
+.paper-actions summary:hover,
+.bib-panel button:hover,
+.paper-actions details[open] summary {
+  background: var(--hover);
+  text-decoration: none;
+}
+.paper-actions summary::-webkit-details-marker {
+  display: none;
+}
+.paper-actions details {
+  display: contents;
+}
+.paper-actions details::details-content {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.bib-panel {
+  width: 100%;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin: 6px 0;
+  color: var(--ink);
+}
+.bib-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-top: -6px;
+}
+.bib-panel pre {
+  display: block;
+  max-width: 100%;
+  font:
+    13px/1.55 ui-monospace,
+    monospace;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.bib-panel code {
+  font: inherit;
+}
+.bib-panel button {
+  color: var(--paper-link);
+}
+.scholar-resume {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.scholar-resume .glyph {
+  width: 27px;
+}
+@media (max-width: 690px) {
+  .paper-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 22px;
+  }
+  .paper-art {
+    width: 100%;
+    max-height: 160px;
+    background: #e0edff;
+  }
+  .paper-entry:nth-of-type(even) .paper-art {
+    background: #d9f4e6;
+  }
+  .scholar-intro {
+    margin-top: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-code,
+  .paper-pulse {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .paper-entry:is(:hover, :focus-within) .paper-code {
+    transform: translate(3px, -2px) rotate(6deg);
+  }
+  .paper-entry:is(:hover, :focus-within) .paper-pulse {
+    transform: scale(1.16);
+  }
+}

@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FiArrowDown, FiArrowUp, FiFolder, FiHardDrive, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { PROJECTS, PROJECT_CATEGORIES, ProjectItem } from "./data/projects";
 import { ProjectArt } from "./features/projects/ProjectArt";
@@ -31,6 +31,19 @@ export default function Drive({ onOpen }: { onOpen: (project: ProjectItem) => vo
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLTableSectionElement>(null);
 
+  useEffect(() => {
+    if (temporary) return;
+    const refresh = (event: StorageEvent | PageTransitionEvent) => {
+      if (!("key" in event) || event.key === storageKey || event.key === null) setStars(readStars());
+    };
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [temporary]);
+
   const current = folders.find((f) => f.slug === category);
   const results = searchProjects(query, category)
     .filter((p) => !starred || stars.includes(p.id))
@@ -49,7 +62,10 @@ export default function Drive({ onOpen }: { onOpen: (project: ProjectItem) => vo
   }
 
   function toggle(id: string, index: number) {
-    const next = stars.includes(id) ? stars.filter((s) => s !== id) : [...stars, id];
+    const currentStars = temporary ? stars : readStars();
+    const next = stars.includes(id)
+      ? currentStars.filter((s) => s !== id)
+      : Array.from(new Set([...currentStars, id]));
     setStars(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));

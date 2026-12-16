@@ -12,6 +12,8 @@
     "start": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build && node scripts/pages.mjs",
+    "resume:pdf": "npm run build && node scripts/resume.mjs",
+    "previews": "npm run build && node scripts/previews.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "qa": "node scripts/qa.cjs"

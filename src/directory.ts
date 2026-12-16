@@ -1,6 +1,7 @@
 export const profile = {
   name: "Jasur Shukurov",
   github: "https://github.com/jasurshukurov",
+  linkedin: "https://www.linkedin.com/in/jasurshukurov/",
   email: "jasur@shukurov.me",
 };
 
@@ -16,11 +17,22 @@ export const directory = {
   drive: { label: "Drive", path: "/drive", keywords: "folders files favorites stars starred" },
   images: { label: "Images", path: "/photos", keywords: "photos screenshots illustrations gallery" },
   maps: { label: "Maps", path: "/maps", keywords: "map explore cities geography travel quiz" },
-  resume: { label: "Résumé", path: "/resume", keywords: "resume cv docs experience print document" },
+  resume: {
+    label: "Résumé",
+    path: "/resume",
+    keywords: "resume cv docs experience employment career jobs pdf print document",
+  },
+  scholar: {
+    label: "Scholar",
+    path: "/scholar",
+    keywords:
+      "papers research publications articles citation preprints arxiv patternrank huffman coding compression accessibility blind low vision",
+  },
   stack: { label: "Tech stack", path: "/stack", keywords: "technologies languages skills code tools" },
   chat: { label: "Ask", path: "/chat", keywords: "notgemini gemini assistant chatbot questions chat" },
   lab: { label: "3D Lab", path: "/lab", keywords: "lab art sculpture knot interactive 3d threejs" },
   github: { label: "GitHub", path: profile.github, keywords: "github repositories source" },
+  linkedin: { label: "LinkedIn", path: profile.linkedin, keywords: "linkedin professional network" },
 };
 
 export type AppName = keyof typeof directory;
@@ -58,6 +70,8 @@ const aliases: Record<string, AppName> = {
   "/all": "projects",
   "/works": "projects",
   "/experience": "resume",
+  "/research": "scholar",
+  "/papers": "scholar",
   "/writing": "wiki",
   "/social": "mail",
   "/wiki": "wiki",

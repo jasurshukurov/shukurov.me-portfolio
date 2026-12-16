@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { PROJECTS, ProjectItem } from "./data/projects";
 import { ProjectArt } from "./features/projects/ProjectArt";
-import { BsGithub } from "react-icons/bs";
+import { BsGithub, BsLinkedin } from "react-icons/bs";
+import { FiHelpCircle } from "react-icons/fi";
 import { AppName, appNames, appUrl, appPaths, directory } from "./directory";
 import "./apps.css";
 
@@ -14,6 +15,7 @@ export function Glyph({ name }: { name: AppName }) {
     red = "#fa5144",
     gold = "#ffbe17";
   if (name === "github") return <BsGithub className="glyph" aria-hidden="true" />;
+  if (name === "linkedin") return <BsLinkedin className="glyph" color="#146ec2" aria-hidden="true" />;
   return (
     <svg className="glyph" aria-hidden="true" viewBox="0 0 48 48">
       {name === "wiki" && (
@@ -69,6 +71,15 @@ export function Glyph({ name }: { name: AppName }) {
           <path stroke={blue} d="M14 12C29-11 55 38 24 37S16 13 33 13" />
           <path stroke={green} d="M33 13C58 15 18 66 13 32L12 23" />
           <path stroke={gold} d="M12 24C12 13 16 7 21 7" />
+        </g>
+      )}
+      {name === "scholar" && (
+        <g>
+          <path fill={blue} d="M2 18 24 4l22 14-22 13Z" />
+          <path fill="#2154b8" d="M24 31V4l22 14Z" />
+          <path d="M7 21v11" stroke={gold} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="24" cy="32" r="12" fill="#8cb8ff" />
+          <path d="M12 32a12 12 0 0 1 24 0" fill="#c8e0ff" />
         </g>
       )}
       {name === "resume" && (
@@ -132,7 +143,8 @@ export function Glyph({ name }: { name: AppName }) {
   );
 }
 
-export function Shortcuts({ menu = false }: { menu?: boolean }) {
+export function Shortcuts({ onGuide }: { onGuide?: () => void }) {
+  const menu = !!onGuide;
   return (
     <nav className={menu ? "app-list" : "dock"} aria-label={menu ? "Portfolio apps" : "Quick links"}>
       {(menu ? appNames : quick).map((name) => (
@@ -147,11 +159,25 @@ export function Shortcuts({ menu = false }: { menu?: boolean }) {
           {directory[name].label}
         </a>
       ))}
+      {onGuide && (
+        <button
+          className="guide-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="?"
+          onClick={onGuide}
+        >
+          <span>
+            <FiHelpCircle className="glyph" color="#7670df" aria-hidden="true" />
+          </span>
+          Shortcuts
+        </button>
+      )}
     </nav>
   );
 }
 
-export function Launcher() {
+export function Launcher({ onGuide }: { onGuide: () => void }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -198,29 +224,16 @@ export function Launcher() {
           ))}
         </svg>
       </button>
-      {open && <Shortcuts menu />}
+      {open && (
+        <Shortcuts
+          onGuide={() => {
+            setOpen(false);
+            btn.current?.focus();
+            onGuide();
+          }}
+        />
+      )}
     </div>
-  );
-}
-
-export function Images({ onOpen }: { onOpen: (item: ProjectItem) => void }) {
-  return (
-    <section className="catalog">
-      <div className="heading">
-        <h1>Images</h1>
-      </div>
-      <div className="image-grid">
-        {PROJECTS.map((p) => (
-          <button key={p.id} onClick={() => onOpen(p)} aria-haspopup="dialog">
-            <ProjectArt id={p.id} className="art-print" />
-            <span>
-              {p.title}
-              <FiArrowUpRight aria-hidden="true" />
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
   );
 }
 

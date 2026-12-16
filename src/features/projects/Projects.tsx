@@ -4,6 +4,7 @@ import {
   FiArrowRight,
   FiCheck,
   FiGithub,
+  FiImage,
   FiLink,
   FiMaximize2,
   FiPlay,
@@ -19,22 +20,38 @@ export function ProjectCard({
   project,
   onOpen,
   lazy,
+  lead,
 }: {
   project: ProjectItem;
-  onOpen: () => void;
+  onOpen: (rect?: DOMRect) => void;
   lazy?: boolean;
+  lead?: boolean;
 }) {
   return (
-    <article className="project-card">
-      <ProjectArt id={project.id} className="project-art" lazy={lazy} />
+    <article className={lead ? "project-card lead-project" : "project-card"}>
+      <ProjectArt id={project.id} className="project-art" lazy={lazy && !lead} />
+      <span className="frame-count" aria-hidden="true">
+        <FiImage />
+        {screens[project.id].length}
+      </span>
       <div className="project-card-copy">
+        {lead && <div className="lead-platform">iPhone · Voice assistant</div>}
         <h2>
-          <button type="button" onClick={onOpen} aria-haspopup="dialog">
+          <button
+            type="button"
+            onClick={(event) => onOpen(event.currentTarget.closest(".project-card")?.getBoundingClientRect())}
+            aria-haspopup="dialog"
+          >
             {project.title}
             <FiArrowRight aria-hidden="true" />
           </button>
         </h2>
         <p>{project.summary}</p>
+        {lead && (
+          <p className="lead-detail">
+            Speak into your phone or pair an Omi pendant. Review the draft before passing it to another app.
+          </p>
+        )}
         <div className="project-stack">
           {project.techStack.slice(0, 2).map((tag) => (
             <span key={tag}>{tag}</span>
@@ -60,20 +77,41 @@ export function ProjectCard({
 
 interface ProjectDialogProps {
   project: ProjectItem;
+  origin?: DOMRect;
+  index: number | null;
+  fromImages: boolean;
+  onScreen: (index: number | null) => void;
   onClose: () => void;
   onNext: () => void;
   onPrevious: () => void;
   onTag: (tag: string) => void;
 }
 
-export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: ProjectDialogProps) {
+export function ProjectDialog({
+  project,
+  origin,
+  index,
+  fromImages,
+  onScreen,
+  onClose,
+  onNext,
+  onPrevious,
+  onTag,
+}: ProjectDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const link = `${window.location.origin}/projects?project=${encodeURIComponent(project.id)}`;
+  const base = window.location.origin;
+  const link =
+    index === null
+      ? base + "/projects?project=" + project.id
+      : base + "/photos?project=" + project.id + "&screen=" + (index + 1);
   const [copy, setCopy] = useState<{ link: string; success: boolean }>();
   const gallery = screens[project.id];
-  const [index, setIndex] = useState<number | null>(null);
+  const galleryLabel =
+    gallery.length + (gallery[0].source?.toLowerCase().includes("output") ? " examples" : " screenshots");
   const screen = index === null ? undefined : gallery?.[index];
   const view = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const previousId = useRef(project.id);
   const back = useRef<HTMLButtonElement>(null);
   const start = useRef<{ x: number; y: number }>();
   const copied = copy?.link === link && copy.success;
@@ -82,24 +120,42 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
+    if (origin && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const target = element.getBoundingClientRect();
+      const x = origin.x + origin.width / 2 - target.x - target.width / 2;
+      const y = origin.y - target.y;
+      const scale = Math.min(origin.width / target.width, 1.12);
+      element.animate(
+        [
+          {
+            transform: "translate(" + x + "px," + y + "px) scale(" + scale + ")",
+            transformOrigin: "top center",
+            opacity: 0.45,
+          },
+          { transform: "translate(0,0) scale(1)", transformOrigin: "top center", opacity: 1 },
+        ],
+        { duration: 410, easing: "cubic-bezier(.16,.86,.22,1)" },
+      );
+    }
     return () => element.close();
   }, []);
 
   useLayoutEffect(() => {
     dialog.current!.scrollTop = 0;
     setCopy(undefined);
-    setIndex(null);
-  }, [project.id]);
+    if (previousId.current !== project.id) title.current?.focus({ preventScroll: true });
+    previousId.current = project.id;
+  }, [project.id, !!screen]);
 
   function advance(by: number) {
-    if (gallery && index !== null) setIndex((index + by + gallery.length) % gallery.length);
+    if (gallery && index !== null) onScreen((index + by + gallery.length) % gallery.length);
     else if (by > 0) onNext();
     else onPrevious();
   }
 
   function toggleGallery() {
     dialog.current!.scrollTop = 0;
-    setIndex(screen ? null : 0);
+    onScreen(screen ? null : 0);
     requestAnimationFrame(() => (screen ? view : back).current?.focus({ preventScroll: true }));
   }
 
@@ -115,11 +171,12 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
   return (
     <dialog
       ref={dialog}
+      data-from-card={origin ? "" : undefined}
       aria-labelledby="project-dialog-title"
-      className="project-dialog"
+      className={screen ? "project-dialog showing-screen" : "project-dialog"}
       onCancel={(event) => {
         event.preventDefault();
-        if (screen) toggleGallery();
+        if (screen && !fromImages) toggleGallery();
         else onClose();
       }}
       onClick={(event) => {
@@ -128,8 +185,14 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
       onKeyDown={(event) => {
         if (event.target instanceof HTMLInputElement || event.altKey || event.metaKey || event.ctrlKey)
           return;
-        if (event.key === "ArrowLeft") advance(-1);
-        if (event.key === "ArrowRight") advance(1);
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          advance(event.key === "ArrowLeft" ? -1 : 1);
+        }
+        if (screen && (event.key === "Home" || event.key === "End")) {
+          event.preventDefault();
+          onScreen(event.key === "Home" ? 0 : gallery.length - 1);
+        }
       }}
     >
       <div className="project-details">
@@ -137,11 +200,45 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
           <FiX aria-hidden="true" />
         </button>
         {gallery && screen && index !== null ? (
-          <section className="screen-view">
-            <button ref={back} type="button" onClick={toggleGallery}>
-              <FiArrowLeft aria-hidden="true" />
-              Details
-            </button>
+          <section
+            className={screen.width / screen.height > 0.73 ? "screen-view screen-wide" : "screen-view"}
+            aria-label="Project images"
+            aria-roledescription="carousel"
+          >
+            <div className="screen-actions">
+              <button ref={back} type="button" onClick={toggleGallery}>
+                <FiArrowLeft aria-hidden="true" />
+                Details
+              </button>
+              <a
+                className="open-image"
+                href={screen.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open full-size image in a new tab"
+                title="Open full-size image in a new tab"
+              >
+                <FiMaximize2 aria-hidden="true" />
+                <span>Full size</span>
+              </a>
+              <button
+                className="copy-screen"
+                type="button"
+                aria-label={copied ? "Copied screenshot link" : "Copy link to screenshot"}
+                onClick={copyLink}
+                aria-live="polite"
+                title="Copy screenshot link"
+              >
+                {copied ? <FiCheck aria-hidden="true" /> : <FiLink aria-hidden="true" />}
+                <span>{copied ? "Copied" : "Copy link"}</span>
+              </button>
+            </div>
+            {fallback && (
+              <label className="project-link-fallback">
+                Select and copy this link
+                <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
+              </label>
+            )}
             <h2 id="project-dialog-title">{project.title}</h2>
             <figure
               onTouchStart={(event) => {
@@ -157,6 +254,9 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
                   advance(dx > 0 ? -1 : 1);
                 start.current = undefined;
               }}
+              onTouchCancel={() => {
+                start.current = undefined;
+              }}
             >
               <a
                 className="full-screen"
@@ -165,28 +265,51 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
                 rel="noopener noreferrer"
                 aria-label={`Open full-size screenshot in a new tab. ${screen.caption}`}
               >
-                <img key={screen.src} alt={screen.caption} src={screen.src} />
+                <img
+                  key={screen.src}
+                  alt={screen.caption}
+                  width={screen.width}
+                  height={screen.height}
+                  src={screen.src}
+                />
               </a>
               <figcaption aria-live="polite">
-                {index + 1} / {gallery.length} · {screen.caption}
+                <span>
+                  {index + 1} / {gallery.length}
+                </span>{" "}
+                · {screen.caption}
+                {screen.source && <small>{screen.source}</small>}
               </figcaption>
             </figure>
-            <button
-              type="button"
-              className="screen-prev"
-              aria-label="Previous screenshot"
-              onClick={() => advance(-1)}
-            >
-              <FiArrowLeft aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="screen-next"
-              aria-label="Next screenshot"
-              onClick={() => advance(1)}
-            >
-              <FiArrowRight aria-hidden="true" />
-            </button>
+            <div className="screen-controls">
+              <button
+                type="button"
+                className="screen-prev"
+                aria-label="Previous screenshot"
+                onClick={() => advance(-1)}
+              >
+                <FiArrowLeft aria-hidden="true" />
+              </button>
+              {gallery.map((item, i) => (
+                <button
+                  type="button"
+                  key={item.src}
+                  className="screen-jump"
+                  aria-label={"Show image " + (i + 1) + ". " + item.caption}
+                  title={item.caption}
+                  aria-current={i === index ? "true" : undefined}
+                  onClick={() => onScreen(i)}
+                />
+              ))}
+              <button
+                type="button"
+                className="screen-next"
+                aria-label="Next screenshot"
+                onClick={() => advance(1)}
+              >
+                <FiArrowRight aria-hidden="true" />
+              </button>
+            </div>
           </section>
         ) : (
           <>
@@ -196,12 +319,12 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
                 ref={view}
                 type="button"
                 onClick={toggleGallery}
-                aria-label={`View ${gallery.length} screenshots of ${project.title}`}
+                aria-label={`View ${galleryLabel} of ${project.title}`}
               >
-                <ProjectArt id={project.id} className="project-art" />
+                <ProjectArt id={project.id} className="project-art" showScreens />
                 <span className="view-label">
                   <FiMaximize2 aria-hidden="true" />
-                  {gallery.length} screenshots
+                  {galleryLabel}
                 </span>
               </button>
             ) : (
@@ -211,7 +334,7 @@ export function ProjectDialog({ project, onClose, onNext, onPrevious, onTag }: P
               <span className="project-category">
                 {PROJECT_CATEGORIES.find((c) => c.slug === project.category)?.label}
               </span>
-              <h2 id="project-dialog-title" aria-live="polite">
+              <h2 id="project-dialog-title" ref={title} tabIndex={-1}>
                 {project.title}
               </h2>
               <p>{project.description}</p>

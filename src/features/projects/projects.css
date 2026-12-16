@@ -272,6 +272,7 @@ body:has(.project-dialog[open]) {
 }
 .screen-art img {
   position: absolute;
+  height: auto;
   width: 32%;
   left: 16%;
   top: 11%;
@@ -323,6 +324,91 @@ body:has(.project-dialog[open]) {
   }
   .home .project-card p {
     font-size: 1rem;
+  }
+}
+.lead-platform,
+.lead-detail {
+  display: none;
+}
+@media (min-width: 960px) {
+  .home .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home .project-card-copy {
+    padding: clamp(22px, 1.8vw, 32px);
+  }
+  .home .project-card h2 {
+    font-size: clamp(22px, 1.7vw, 36px);
+  }
+  .lead-project {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.28fr 1fr;
+  }
+  .lead-project .screen-art {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: clamp(350px, 28vw, 530px);
+    border-radius: 19px 0 0 19px;
+  }
+  .lead-project .screen-art img {
+    width: 34%;
+    border-width: clamp(4px, 0.42vw, 10px);
+    left: 13%;
+    top: -18%;
+  }
+  .lead-project .screen-art img + img {
+    left: 51%;
+    top: 10%;
+  }
+  .home .lead-project .project-card-copy {
+    justify-content: center;
+    padding: clamp(28px, 3.6vw, 72px);
+  }
+  .home .lead-project h2 {
+    font:
+      400 clamp(52px, 5vw, 100px)/1.03 Anton,
+      sans-serif;
+    letter-spacing: -0.025em;
+  }
+  .lead-project h2 svg {
+    background: var(--lime);
+    color: #191c14;
+    border-radius: 50%;
+    width: clamp(48px, 4vw, 68px);
+    height: auto;
+    padding: 12px;
+    transform: rotate(-40deg);
+  }
+  .lead-project:is(:hover, :focus-within) h2 svg {
+    transform: rotate(0);
+  }
+  .lead-platform {
+    display: block;
+    color: var(--muted);
+    font:
+      600 12px/1.3 ui-monospace,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.065em;
+    margin-bottom: 16px;
+  }
+  .home .lead-project p {
+    font-size: clamp(17px, 1.36vw, 24px);
+    line-height: 1.35;
+    text-wrap: pretty;
+    margin: 16px 0 0;
+    color: var(--ink);
+  }
+  .home .lead-project .lead-detail {
+    display: block;
+    font-size: clamp(15px, 1.1vw, 19px);
+    line-height: 1.5;
+    margin-top: 10px;
+    color: var(--muted);
+  }
+  .lead-project .project-stack {
+    margin-top: 22px;
   }
 }
 .project-dialog .project-close {
@@ -378,59 +464,278 @@ body:has(.project-dialog[open]) {
   color: #171a14;
   background: var(--lime);
 }
+.frame-count {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #141719db;
+  color: white;
+  border-radius: 18px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.frame-count svg {
+  font-size: 15px;
+}
+.art-izohli-lugat {
+  --tint: #f4cb45;
+  background-image: linear-gradient(165deg, transparent 60%, #ed9f33 60%);
+}
+.art-safe-travels {
+  --tint: #91e1dc;
+  background-image: linear-gradient(25deg, transparent 45%, #217b8d 45% 75%, #165469 75%);
+}
+.art-car-recognition {
+  --tint: #83b4ff;
+  background-image: linear-gradient(160deg, #294778 36%, transparent 36%);
+}
+.art-wide {
+  --tint: #2e6a56;
+  background-image: linear-gradient(36deg, #11514c 37%, transparent 37%);
+}
+.art-gen-ai-avatars {
+  --tint: #a899ef;
+  background-image: linear-gradient(149deg, #dcd9ff 42%, transparent 42%);
+}
+.art-poppi-over-the-edge {
+  --tint: #f4c487;
+  background-image: linear-gradient(43deg, #cd6260 40%, transparent 40%);
+}
+.art-posture-detection {
+  --tint: #adcccb;
+  background-image: linear-gradient(20deg, #92bcce 40%, transparent 40%);
+}
+.art-paris-travel-guide {
+  --tint: #cde3ff;
+  background-image: linear-gradient(48deg, #8ab5fd 38%, transparent 38%);
+}
+.screen-art.art-wide img {
+  width: 64%;
+  left: 6%;
+  top: 18%;
+  transform: rotate(-6deg);
+  border-radius: 10px;
+  border: 0;
+}
+.screen-art.art-wide img + img {
+  width: 59%;
+  left: 40%;
+  top: 13%;
+  transform: rotate(7deg);
+}
+.screen-art:is(.art-posture-detection, .art-paris-travel-guide) img:first-child {
+  width: 48%;
+  top: 9%;
+  left: 5%;
+}
+.screen-art.art-posture-detection img + img {
+  width: 48%;
+  left: 49%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .view-screens:hover .art-wide img:first-child {
+    transform: translateY(-3%) rotate(-3deg);
+  }
+  .view-screens:hover .art-wide img + img {
+    transform: translateY(-5%) rotate(4deg);
+  }
+}
+.project-dialog.showing-screen {
+  width: min(940px, 95vw);
+}
 .screen-view {
-  padding: 12px 12px 20px;
+  padding: 12px 12px 14px;
   text-align: center;
 }
-.screen-view button:first-child {
+.screen-actions {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  padding-right: 54px;
+}
+.screen-actions .open-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-left: auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+}
+.screen-actions .open-image:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg);
+}
+.screen-actions .open-image svg {
+  font-size: 1.18rem;
+}
+.screen-actions button {
+  gap: 7px;
   padding: 0 14px;
 }
 .screen-view h2 {
-  font-size: 1.2rem;
-  margin-top: 10px;
+  font-size: clamp(18px, 2vw, 24px);
+  margin: 5px 0 14px;
 }
 .screen-view figure {
   margin: 0;
   touch-action: pan-y pinch-zoom;
 }
 .screen-view .full-screen {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: auto;
-  cursor: zoom-in;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(220px, calc(92dvh - 255px), 820px);
   border-radius: 16px;
+  background: color-mix(in srgb, var(--line) 40%, var(--bg));
+  overflow: hidden;
+  cursor: zoom-in;
 }
 .screen-view img {
   display: block;
-  margin: 0 auto;
-  height: 62vh;
-  height: min(62dvh, 117vw);
+  width: auto;
+  height: auto;
   max-width: 100%;
-  object-fit: contain;
-  border-radius: 16px;
-  box-shadow: 0 2px 24px #12181112;
+  max-height: clamp(220px, calc(92dvh - 255px), 820px);
+  border-radius: 8px;
+  box-shadow: 0 4px 30px #0b193021;
 }
 .screen-view figcaption {
   color: var(--muted);
-  font-size: 0.91rem;
-  margin: 16px 0 0;
+  font-size: 15px;
+  margin: 13px auto 0;
+  line-height: 1.35;
 }
-.screen-prev,
-.screen-next {
-  position: absolute;
-  top: 50%;
+.screen-view figcaption span {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.screen-view figcaption small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.screen-wide .full-screen {
+  height: auto;
+  background: none;
+  border-radius: 9px;
+}
+.screen-wide .full-screen img {
+  box-shadow: none;
+}
+.screen-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+.project-dialog .screen-jump {
+  background: none;
+  min-width: 0;
+  width: clamp(34px, 6vw, 48px);
+  border: 0;
+}
+.screen-jump::before {
+  content: "";
+  height: 5px;
+  width: 68%;
+  border-radius: 5px;
+  background: var(--line);
+}
+.screen-jump[aria-current]::before,
+.screen-jump:hover::before {
+  background: var(--ink);
 }
 .screen-prev {
-  left: 12px;
+  margin-right: 14px;
 }
 .screen-next {
-  right: 12px;
+  margin-left: 14px;
+}
+@media (max-width: 550px), (max-height: 545px) and (orientation: landscape) {
+  .screen-actions .copy-screen,
+  .screen-actions .open-image {
+    padding: 0;
+  }
+  .screen-actions .copy-screen span,
+  .screen-actions .open-image span {
+    display: none;
+  }
+  .screen-actions {
+    gap: 5px;
+    padding-right: 49px;
+  }
+  .screen-actions button:first-child {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 550px) {
+  .screen-view h2 {
+    margin-top: 14px;
+  }
+  .screen-view figcaption {
+    font-size: 14px;
+  }
+}
+@media (max-height: 545px) and (orientation: landscape) {
+  .screen-view {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    column-gap: 15px;
+  }
+  .screen-view figure {
+    display: contents;
+  }
+  .screen-actions,
+  .screen-view h2,
+  .screen-controls,
+  .screen-view figcaption,
+  .screen-view .project-link-fallback {
+    grid-column: 2;
+  }
+  .screen-view .full-screen {
+    grid-area: 1 / 1 / 6 / 2;
+    height: calc(92dvh - 30px);
+  }
+  .screen-view img {
+    max-height: calc(92dvh - 30px);
+  }
+  .screen-actions button:first-child {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .screen-actions {
+    gap: 3px;
+  }
+  .screen-view .screen-controls {
+    margin: auto;
+  }
+  .screen-controls button {
+    min-width: 36px;
+  }
+  .project-dialog .screen-jump {
+    width: 24px;
+  }
+  .screen-prev,
+  .screen-next {
+    margin: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .project-dialog[open] {
+  .project-dialog[open]:not([data-from-card]) {
     animation: expand-project 0.32s cubic-bezier(0.17, 0.78, 0.24, 1);
   }
   .project-dialog[open]::backdrop {

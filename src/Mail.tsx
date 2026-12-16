@@ -14,13 +14,21 @@ import {
   FiTrash2,
   FiX,
 } from "react-icons/fi";
-import { samples } from "./data/mail";
+import { flightKey } from "./features/play/flight";
+import {
+  changeDraft,
+  isReceipt,
+  load,
+  newDraftId,
+  storageKey,
+  write,
+  type Draft,
+  type Editing,
+  type Folder,
+  type Message,
+} from "./features/mail/box";
 import { mailAt, mailFolders, mailUrl, type MailFolder, profile } from "./directory";
 import "./mail.css";
-
-type Draft = { contact?: boolean; id: string; title: string; body: string };
-type Folder = "Inbox" | "Archive" | "Trash";
-type Message = (typeof samples)[number] & { folder: Folder; read: boolean; starred: boolean };
 const folders = {
   Inbox: FiInbox,
   Starred: FiStar,
@@ -30,34 +38,11 @@ const folders = {
   Trash: FiTrash2,
 };
 type View = MailFolder;
-const storageKey = "portfolio.mail.v1";
-
-function load() {
-  let stored: { drafts?: Draft[]; messages?: Message[] } = {};
-  try {
-    stored = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
-  } catch {
-    /* Storage can be disabled. */
-  }
-  const drafts = Array.isArray(stored.drafts)
-    ? stored.drafts.filter(
-        (d) => d && typeof d.id === "string" && typeof d.title === "string" && typeof d.body === "string",
-      )
-    : [];
-  const messages: Message[] = samples.map((sample, i) => {
-    const state = Array.isArray(stored.messages)
-      ? stored.messages.find((m) => m?.id === sample.id)
-      : undefined;
-    return {
-      ...sample,
-      read: state ? !!state.read : i > 5,
-      starred: state ? !!state.starred : i === 2 || i === 7,
-      folder: state?.folder === "Trash" || state?.folder === "Archive" ? state.folder : "Inbox",
-    };
-  });
-  return { messages, drafts };
+function openReceipt(messages: Message[]) {
+  return new URLSearchParams(location.search).get("postcard") === "flight"
+    ? messages.find((m) => isReceipt(m.id))?.id
+    : undefined;
 }
-
 function Editor({
   initial,
   onFinish,
@@ -178,8 +163,8 @@ export default function Mail() {
   const [temporary, setTemporary] = useState(false);
   const [view, setView] = useState<View>(() => mailAt(location.pathname));
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState<string>();
-  const [draft, setDraft] = useState<Draft>();
+  const [active, setActive] = useState<string | undefined>(() => openReceipt(box.messages));
+  const [draft, setDraft] = useState<Editing>();
   const [notice, setNotice] = useState("");
   const [discarded, setDiscarded] = useState<Draft>();
   const search = useRef<HTMLInputElement>(null);
@@ -197,23 +182,55 @@ export default function Mail() {
   const count = view === "Drafts" ? visibleDrafts.length : visible.length;
   const unread = messages.filter((m) => !m.read && m.folder === "Inbox").length;
 
-  function persist(next: typeof box) {
+  // Apply one change to the latest version, even when another tab was open first.
+  function persist(edit: (latest: typeof box) => typeof box) {
+    const next = edit(temporary ? box : load());
     setBox(next);
+    if (temporary) return;
     try {
-      const states = next.messages.map(({ id, folder, read, starred }) => ({ id, folder, read, starred }));
-      localStorage.setItem(storageKey, JSON.stringify({ drafts: next.drafts, messages: states }));
-      setTemporary(false);
+      write(next);
     } catch {
       setTemporary(true);
     }
   }
   function update(id: string, changes: Partial<Message>) {
-    persist({ ...box, messages: messages.map((m) => (m.id === id ? { ...m, ...changes } : m)) });
+    persist((latest) => ({
+      ...latest,
+      messages: latest.messages.map((m) => (m.id === id ? { ...m, ...changes } : m)),
+    }));
+  }
+  function clearDetail() {
+    const url = new URL(location.href);
+    if (url.searchParams.has("postcard")) {
+      url.searchParams.delete("postcard");
+      history.replaceState(history.state, "", url);
+    }
+    setActive(undefined);
   }
   function closeDetail() {
-    setActive(undefined);
+    clearDetail();
     requestAnimationFrame(() => (document.getElementById("mail-" + active) ?? search.current)?.focus());
   }
+  useEffect(() => {
+    if (detail && isReceipt(detail.id) && !detail.read) {
+      update(detail.id, { read: true });
+    }
+  }, [detail?.id, detail?.read]);
+  useEffect(() => {
+    if (temporary) return;
+    function refresh(event: StorageEvent | PageTransitionEvent) {
+      if ("key" in event && event.key && event.key !== storageKey && event.key !== flightKey) return;
+      const latest = load();
+      setBox(latest);
+      if (isReceipt(active) && !latest.messages.some((m) => m.id === active)) clearDetail();
+    }
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [temporary, active]);
   function move(folder: Folder) {
     if (!detail) return;
     update(detail.id, { folder });
@@ -223,7 +240,7 @@ export default function Mail() {
   useEffect(() => {
     const sync = () => {
       setView(mailAt(location.pathname));
-      setActive(undefined);
+      setActive(openReceipt(load().messages));
       setNotice("");
       setQuery("");
     };
@@ -232,22 +249,26 @@ export default function Mail() {
   }, []);
 
   function changeView(next: View) {
+    clearDetail();
     if (mailUrl(next) !== location.pathname) history.pushState(null, "", mailUrl(next));
     setView(next);
-    setActive(undefined);
     setNotice("");
     setQuery("");
   }
   function compose(title = "") {
-    setDraft({ id: "draft-" + Date.now(), contact: !title, title, body: "" });
+    setDraft({ initial: { id: newDraftId(), contact: !title, title, body: "" }, existing: false });
     setNotice("");
   }
   function finish(saved: Draft | null, removed?: Draft) {
     setDiscarded(removed && (removed.title || removed.body) ? removed : undefined);
-    const others = drafts.filter((d) => d.id !== draft?.id);
-    persist({ ...box, drafts: saved ? [saved, ...others] : others });
+    setNotice("");
+    if (draft && (saved || removed))
+      persist((latest) => {
+        const change = changeDraft(latest.drafts, draft, saved);
+        setNotice(change.notice);
+        return { ...latest, drafts: change.drafts };
+      });
     setDraft(undefined);
-    setNotice(saved ? "Saved to Drafts." : removed ? "Draft discarded." : "");
   }
   function star(m: Message) {
     return (
@@ -284,7 +305,7 @@ export default function Mail() {
           placeholder={"Search " + view}
           value={query}
           onChange={(e) => {
-            setActive(undefined);
+            clearDetail();
             setQuery(e.target.value);
             setNotice("");
           }}
@@ -323,7 +344,7 @@ export default function Mail() {
             <button
               className="undo-discard"
               onClick={() => {
-                setDraft(discarded);
+                setDraft({ initial: { ...discarded, id: newDraftId() }, existing: false });
                 setNotice("");
                 setDiscarded(undefined);
               }}
@@ -369,14 +390,23 @@ export default function Mail() {
             </div>
             <h2>{detail.title}</h2>
             <div className="mail-sender">
-              <span className="mail-avatar" aria-hidden="true">
-                {detail.name[0]}
+              <span
+                className={"mail-avatar" + (isReceipt(detail.id) ? " airmail-stamp" : "")}
+                aria-hidden="true"
+              >
+                {isReceipt(detail.id) ? <FiSend /> : detail.name[0]}
               </span>
               <strong>{detail.name}</strong>
               <small>{detail.date}</small>
               {star(detail)}
             </div>
             <p>{detail.body}</p>
+            {isReceipt(detail.id) && (
+              <div className="mail-route-links">
+                <a href="/?egg=1998">Open the old envelope ↗</a>
+                <a href="/?egg=flight">Fly again ↗</a>
+              </div>
+            )}
             <button className="mail-reply" onClick={() => compose("Re: " + detail.title)}>
               <FiEdit2 />
               Draft a reply
@@ -417,7 +447,7 @@ export default function Mail() {
               ? visibleDrafts.map((d) => (
                   <div className="mail-row" key={d.id}>
                     <FiFileText className="mail-file" aria-hidden="true" />
-                    <button className="mail-open" onClick={() => setDraft(d)}>
+                    <button className="mail-open" onClick={() => setDraft({ initial: d, existing: true })}>
                       <span className="mail-name">Draft</span>
                       <span className="mail-preview">
                         {d.title || "(No subject)"} <span> — {d.body}</span>
@@ -449,7 +479,7 @@ export default function Mail() {
           </>
         )}
       </div>
-      {draft && <Editor initial={draft} onFinish={finish} />}
+      {draft && <Editor initial={draft.initial} onFinish={finish} />}
     </section>
   );
 }

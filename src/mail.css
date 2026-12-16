@@ -232,6 +232,28 @@
   padding: 0 12px;
   gap: 8px;
 }
+.mail-avatar.airmail-stamp {
+  color: var(--ink);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    repeating-linear-gradient(125deg, #477fe6 0 5px, white 5px 10px, #e6534a 10px 15px, white 15px 20px)
+      border-box;
+}
+.mail-route-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 24px;
+}
+.mail-route-links a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 620;
+  border: 1px solid var(--line);
+  padding-inline: 12px;
+  min-height: 44px;
+}
 .mail-detail h2 {
   font-weight: 450;
   font-size: clamp(20px, 2.2vw, 26px);

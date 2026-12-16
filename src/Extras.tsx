@@ -1,50 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { FiArrowUp, FiFileText, FiPrinter, FiTrash2 } from "react-icons/fi";
-import { profile, directory, findApp } from "./directory";
+import { FiArrowUp, FiTrash2 } from "react-icons/fi";
+import { directory, findApp } from "./directory";
 import { searchProjects } from "./search";
 import { PROJECTS } from "./data/projects";
+import { matchPapers, paperLink } from "./data/research";
 import { Glyph } from "./Apps";
 import "./extras.css";
-
-export function Resume() {
-  return (
-    <section className="docs">
-      <div className="docs-bar">
-        <FiFileText aria-hidden="true" />
-        <span>Project résumé</span>
-        <button className="action" onClick={() => window.print()}>
-          <FiPrinter />
-          Print or save PDF
-        </button>
-      </div>
-      <article className="sheet">
-        <h1>{profile.name}</h1>
-        <p>Software engineer</p>
-        <div className="contact-line">
-          <a href={"mailto:" + profile.email}>{profile.email}</a> <a href={profile.github}>GitHub</a>{" "}
-          <a href="/about">About</a>
-        </div>
-        <h2>Focus</h2>
-        <p>
-          I build mobile apps and web tools for people on the move. My projects include hands-free notes,
-          offline study tools and GPS track editing.
-        </p>
-        <h2>Selected work</h2>
-        {PROJECTS.slice(0, 5).map((p) => (
-          <div key={p.id}>
-            <h3>
-              <a href={"/projects?project=" + p.id}>{p.title}</a>
-            </h3>
-            <p>{p.summary}</p>
-            <small>{p.techStack.join(" · ")}</small>
-          </div>
-        ))}
-        <h2>Technical skills</h2>
-        <p>Swift, SwiftUI, TypeScript, React, Java, Python, OpenCV, SQLite and AWS Lambda.</p>
-      </article>
-    </section>
-  );
-}
 
 type Answer = { body: string; links: { title: string; path: string }[] };
 function answer(question: string): Answer {
@@ -53,6 +14,23 @@ function answer(question: string): Answer {
     body,
     links: [{ title: directory[name].label, path: directory[name].path }],
   });
+  const papers = matchPapers(q);
+  if (papers.length === 1 && !/\bprojects?\b/.test(q) && !searchProjects(q, "all").length) {
+    const paper = papers[0];
+    return {
+      body: paper.description,
+      links: [{ title: "Read the preprint and cite it", path: paperLink(paper) }],
+    };
+  }
+  if (
+    /\b(papers?(?! (?:plane|route))|research|arxiv|publications?|preprints?|scholar|patternrank|huffman|compression|accessibility|blind)\b/.test(
+      q,
+    )
+  )
+    return page(
+      "Read about real-time audio and vibration cues for blind users, or how PatternRank compresses repeated data in Android backups.",
+      "scholar",
+    );
   if (/\b(who is jasur|about (him|jasur|you)|background|bio|author)\b/.test(q))
     return page(
       "Jasur builds tools for iPhone, Android and the web. Fakipedia tells the stories behind the projects.",
@@ -60,8 +38,11 @@ function answer(question: string): Answer {
     );
   if (/\b(contact|email|hire|reach|gmail)\b/.test(q))
     return page("Compose a message to Jasur in the demo inbox. Your own email app handles delivery.", "mail");
-  if (/\b(resume|cv|experience|résumé)\b/.test(q))
-    return page("The project résumé has a printable overview of recent work and skills.", "resume");
+  if (/\b(resume|cv|experience|résumé|jobs?|career|linkedin|employers?|robinhood|amazon)\b/.test(q))
+    return page(
+      "Jasur’s résumé covers his engineering roles, projects and technical skills. You can also save it as a PDF.",
+      "resume",
+    );
   if (/\b(skills|technologies|languages|stack)\b/.test(q))
     return page(
       "Explore the stack by technology to see which projects use Swift, Python, React and more.",
@@ -69,11 +50,15 @@ function answer(question: string): Answer {
     );
   if (/\b(hi|hello|hey)\b/.test(q))
     return page("Hi! Try asking me about Jarvis, Swift projects or offline apps.", "projects");
-  if (/\b(egg|eggs|secret|secrets|fun)\b/.test(q))
-    return page(
-      "Try “do a barrel roll” or “goooal” in the home search bar. You can also drag the chrome knot around in 3D Lab.",
-      "lab",
-    );
+  if (/\b(eggs?|secrets?|fun|flight|paper plane|paper route|1998|retro)\b/.test(q))
+    return {
+      body: "Tap the homepage logo to fly the paper plane. Catch letters, then check your demo inbox for a clue. Or try “goooal” in the home search bar.",
+      links: [
+        { title: "Play Paper Route", path: "/?egg=flight" },
+        { title: "Travel to 1998", path: "/?egg=1998" },
+        { title: "Roll the page", path: "/?egg=roll" },
+      ],
+    };
   if (/\b(football|soccer)\b/.test(q) && /\b(play|try|open|link)\b/.test(q)) {
     const game = PROJECTS.find((p) => p.id === "football-quiz");
     if (game?.website)
@@ -106,7 +91,7 @@ function answer(question: string): Answer {
       );
 }
 
-export function Ask() {
+export default function Ask() {
   const [turns, setTurns] = useState<{ q: string; a: Answer }[]>([]);
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);

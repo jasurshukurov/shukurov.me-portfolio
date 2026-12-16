@@ -27,7 +27,7 @@
   background: var(--surface);
   box-shadow: 0 10px 40px #14170722;
 }
-.app-list a,
+.app-list :is(a, button),
 .dock a {
   display: flex;
   flex-direction: column;
@@ -37,14 +37,14 @@
   font-size: 13px;
   border-radius: 17px;
 }
-.app-list a {
+.app-list :is(a, button) {
   padding: 15px 1px;
 }
 .app-list a[aria-current] {
   font-weight: 750;
   background: var(--bg);
 }
-.app-list a:hover {
+.app-list :is(a, button):hover {
   background: var(--hover);
 }
 .dock {
@@ -76,31 +76,6 @@
 .dock .glyph {
   width: 26px;
   height: 26px;
-}
-.image-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-.image-grid button {
-  text-align: left;
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--surface);
-}
-.image-grid span:not(.art-print) {
-  display: flex;
-  justify-content: space-between;
-  padding: 18px;
-  font-weight: 700;
-}
-.art-print {
-  width: 100%;
-  display: block;
-  transition: transform 0.45s;
-}
-.image-grid button:hover .art-print {
-  transform: scale(1.05);
 }
 .stack-find {
   padding: 0 18px !important;
@@ -156,14 +131,11 @@
     margin-top: 32px;
   }
   .dock a {
-    font-size: 11px;
+    font-size: 12px;
   }
   .dock a span {
     width: 46px;
     height: 46px;
-  }
-  .image-grid {
-    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -203,13 +175,13 @@
   }
 }
 
-@media (max-width: 410px) {
+@media (max-width: 383px) {
   .dock a {
-    font-size: 10.5px;
+    font-size: 11px;
   }
   .dock a span {
-    width: 43px;
-    height: 43px;
+    width: 44px;
+    height: 44px;
   }
   .dock a .glyph {
     width: 23px;

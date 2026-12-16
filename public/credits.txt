@@ -9,8 +9,9 @@ Copyright (c) 2026 Jasur Shukurov
 
 Jasur Shukurov modified this work on 16 December 2026. This edition
 includes a new search interface, animated artwork, a project gallery,
-a fictional inbox, a project-focused encyclopedia, an interactive
-3D lab and a city quiz.
+a fictional inbox, a project-focused encyclopedia, a research index,
+a printable résumé, Paper Route, a 1998 theme, an interactive 3D lab
+and a city quiz.
 
 The portfolio source is free software under version 3 of the GNU
 General Public License. You may run, study, redistribute and modify
@@ -31,3 +32,10 @@ The work of OFF+BRAND on landonorris.com inspired the motion and type.
 This is an independent portfolio. Product names, brands and marks
 belong to their respective owners. The projects linked from the site
 have their own terms.
+
+Gallery sources, archive captures and demo notes
+https://github.com/jasurshukurov/shukurov.me-portfolio#inside-the-gallery
+
+Original research records and author credits
+https://arxiv.org/abs/2404.00043
+https://arxiv.org/abs/2404.08669

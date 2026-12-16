@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Register the transition before the first render, even on a cold stylesheet load. -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Search Jasur Shukurov’s software projects, play Football Quiz and explore a portfolio with its own inbox, encyclopedia and 3D lab." />
@@ -24,6 +30,9 @@
       <h1>Jasur Shukurov</h1>
       <p>Software engineer. Enable JavaScript to search the portfolio or try one of these links.</p>
       <ul>
+        <li><a href="/resume.pdf">Download the résumé (PDF)</a></li>
+        <li><a href="https://arxiv.org/abs/2404.00043">Research on accessible mobile apps</a></li>
+        <li><a href="https://arxiv.org/abs/2404.08669">Research on PatternRank compression</a></li>
         <li><a href="https://github.com/jasurshukurov/jarvis-assistant-omi">JARVIS</a></li>
         <li><a href="https://github.com/jasurshukurov/GMAT-free-prep-app">GMAT Prep and Quiz</a></li>
         <li><a href="https://github.com/jasurshukurov/edit-my-run-strava">Edit My Run</a></li>

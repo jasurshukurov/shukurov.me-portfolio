@@ -110,9 +110,9 @@ export const PROJECTS: ProjectItem[] = [
     id: "car-recognition",
     repository: "CarRecognition",
     title: "Car Recognition",
-    summary: "Identify a car’s make, model and year from a single photo.",
+    summary: "An Android experiment that identified cars from a single photo.",
     description:
-      "This Android app uses deep learning to recognize a vehicle from a photo. Alongside the make, model and year, it identifies the color and reads the characters on the license plate.",
+      "Take a photo or choose one from the gallery. The Android client showed the predicted make, model, year range and paint color. The recognition server is now offline.",
     techStack: ["Java", "Android", "Machine Learning"],
     category: "ai",
   },
@@ -122,8 +122,8 @@ export const PROJECTS: ProjectItem[] = [
     title: "Safe Travels",
     summary: "An Android driving companion that watches for signs of drowsiness.",
     description:
-      "The app tracks eye movement in real time with OpenCV and alerts the driver when it detects signs of drowsiness. It also includes emergency calling and a blood alcohol concentration calculator.",
-    techStack: ["Java", "Android", "ML", "OpenCV"],
+      "Our four-person team built an Android prototype that used Google Mobile Vision to estimate when a driver’s eyes were closed. The longer they stayed closed, the more frequently the app beeped.",
+    techStack: ["Java", "Android", "Google Mobile Vision"],
     category: "mobile",
   },
   {
@@ -132,8 +132,8 @@ export const PROJECTS: ProjectItem[] = [
     title: "Posture Detection",
     summary: "A browser app that uses your webcam to spot slouching.",
     description:
-      "The browser takes a stream of webcam frames and uses TensorFlow.js to track posture as you move. When the app detects slouching, it gives you a reminder to sit up.",
-    techStack: ["React", "TensorFlow.js", "Webcam API"],
+      "Set a reference pose, then let PoseNet follow your eyes, nose and shoulders. The browser compares each frame to your starting position and reminds you when you slouch.",
+    techStack: ["React", "TensorFlow.js", "PoseNet", "Webcam API"],
     category: "ai",
   },
   {
@@ -150,10 +150,10 @@ export const PROJECTS: ProjectItem[] = [
     id: "poppi-over-the-edge",
     repository: "Poppi-Over-the-Edge",
     title: "Poppi Over the Edge",
-    summary: "A game for iOS, Android and the web built with React Native.",
+    summary: "Peek over the wall and count the guards before they spot Poppi.",
     description:
-      "Poppi Over the Edge uses React Native and Expo to bring the game to phones and browsers. The same JavaScript codebase can target iOS, Android and the web.",
-    techStack: ["React Native", "Expo", "JavaScript"],
+      "Hold the binoculars for a quick look, release to hide, then say how many animal guards you saw. Their positions change on every round. Play through five levels or set your own timer.",
+    techStack: ["React Native", "Expo", "JavaScript", "PixiJS"],
     category: "games",
   },
 ];

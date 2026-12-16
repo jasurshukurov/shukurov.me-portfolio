@@ -1,0 +1,451 @@
+body:has(.paper-route[open]) {
+  overflow: hidden;
+}
+.paper-route {
+  width: min(900px, 96vw);
+  max-width: none;
+  max-height: 95dvh;
+  border: 0;
+  border-radius: 26px;
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 28px 100px #08214d48;
+  overscroll-behavior: contain;
+}
+.paper-route::backdrop {
+  background: #0717329c;
+  backdrop-filter: blur(8px);
+}
+.flight-inner {
+  --pad: clamp(16px, 3vw, 34px);
+  padding: 0 var(--pad) 18px;
+}
+.flight-bar,
+.flight-options,
+.lane-buttons,
+.flight-note,
+.flight-bar button,
+.flight-score,
+.flight-options a,
+.flight-options label,
+.postmarks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flight-bar {
+  padding: 16px 0;
+}
+.flight-bar h2 {
+  margin: 0 auto 0 0;
+  font:
+    400 clamp(28px, 4.5vw, 48px)/1.2 Anton,
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.flight-icon {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 20px;
+}
+.flight-icon:hover,
+.lane-buttons button:hover {
+  background: var(--hover);
+}
+.flight-score {
+  gap: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.flight-score svg {
+  color: #2867d8;
+}
+[data-theme="dark"] .flight-score svg {
+  color: #9cbfff;
+}
+.flight-board {
+  --sky-top: #83c5ff;
+  --sky-middle: #dbf0ff;
+  --sky-end: #ffeac1;
+  --sun: #ffe291;
+  --pier: #f1614b;
+  --hill: #a4ceeb;
+  --blocks: #96bce5;
+  --building: #6e9edf;
+  --shadow-block: #4e77b4;
+  --glow: #fff3cc;
+  --trees: #42a284;
+  --bay: #56b1de;
+  --foam: #a5e5f8;
+  --lane: #17589a52;
+  --trace: #2662b5;
+  --cloud-light: #faffff;
+  --cloud-dim: #dfedfa;
+  --stamp-halo: white;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  height: clamp(245px, min(46dvh, 48vw), 420px);
+  touch-action: manipulation;
+}
+[data-theme="dark"] .flight-board {
+  --sky-top: #152b5b;
+  --sky-middle: #435a99;
+  --sky-end: #e59d89;
+  --sun: #fff2bd;
+  --pier: #f89679;
+  --hill: #536496;
+  --blocks: #384c7a;
+  --building: #263d6b;
+  --shadow-block: #1f305e;
+  --glow: #ffdc75;
+  --trees: #1d5551;
+  --bay: #294675;
+  --foam: #5075ab;
+  --lane: #c1e8ff5e;
+  --trace: #faffff;
+  --cloud-light: #293f77;
+  --cloud-dim: #233770;
+  --stamp-halo: #fff8dc;
+}
+.flight-board[data-phase="flying"] {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.airspace {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flight-feedback {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  background: #142a50;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 650;
+  pointer-events: none;
+  animation: flight-feedback 1s both;
+}
+@keyframes flight-feedback {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight-feedback {
+    animation: none;
+  }
+}
+.flight-help::before {
+  content: " · ";
+}
+.flight-note .touch-only {
+  display: none;
+}
+@media (pointer: coarse) {
+  .flight-note .keys-only {
+    display: none;
+  }
+  .flight-note .touch-only {
+    display: inline;
+  }
+}
+.night-stars {
+  opacity: 0;
+}
+[data-theme="dark"] .night-stars {
+  opacity: 1;
+}
+.flight-overlay {
+  position: absolute;
+  inset: 0;
+  background: #04143d59;
+  display: grid;
+  place-items: center;
+}
+.flight-overlay > strong,
+.air-postcard {
+  background: var(--surface);
+  font-weight: 750;
+  padding: 15px 23px;
+  border-radius: 18px;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.air-postcard {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    repeating-linear-gradient(125deg, #477fe6 0 12px, white 12px 24px, #e6534a 24px 36px, white 36px 48px)
+      border-box;
+  transform: rotate(-4deg);
+  box-shadow: 0 15px 35px #16224f4a;
+}
+.air-postcard span {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.postmarks {
+  gap: 5px;
+  padding: 17px 0 0;
+}
+.postmarks span {
+  height: 5px;
+  flex: 1;
+  border-radius: 6px;
+  background: var(--line);
+}
+.postmarks .caught {
+  background: #27a26c;
+}
+.postmarks .missed {
+  background: repeating-linear-gradient(120deg, #c54738 0 4px, transparent 4px 6px);
+}
+.postmarks .next {
+  background: #3677ee;
+}
+.flight-guide {
+  font-size: clamp(15px, 2vw, 17px);
+  text-align: center;
+  line-height: 1.4;
+  margin: 16px auto;
+}
+.flight-options {
+  justify-content: center;
+  gap: 22px;
+}
+.flight-options a,
+.flight-options label {
+  gap: 7px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 580;
+  min-height: 44px;
+}
+.flight-options a:hover {
+  text-decoration: underline;
+}
+.flight-options .action {
+  min-height: 48px;
+}
+.flight-options input {
+  accent-color: var(--ink);
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.lane-buttons {
+  flex: 1;
+  max-width: 470px;
+}
+.lane-buttons button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+}
+.lane-buttons span {
+  font:
+    12px ui-monospace,
+    monospace;
+  border: 1px solid var(--line);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.lane-buttons button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+.flight-note {
+  justify-content: space-between;
+  color: var(--muted);
+  font:
+    500 12px/1.4 ui-monospace,
+    monospace;
+  margin-top: 16px;
+}
+@media (max-width: 580px) {
+  .flight-bar {
+    gap: 7px;
+  }
+  .flight-bar h2 {
+    font-size: clamp(20px, 6vw, 31px);
+  }
+  .flight-inner {
+    --pad: 12px;
+    padding-bottom: 13px;
+  }
+  .flight-score {
+    font-size: 14px;
+  }
+  .flight-options,
+  .lane-buttons {
+    gap: 7px;
+  }
+  .lane-buttons span {
+    display: none;
+  }
+  .lane-buttons button,
+  .flight-options label,
+  .flight-options a {
+    font-size: 14px;
+  }
+  .flight-options .action {
+    padding-inline: 14px;
+  }
+  .flight-options label,
+  .flight-options a {
+    margin-right: 10px;
+  }
+  .flight-note {
+    font-size: 10px;
+  }
+  .flight-guide {
+    min-height: 42px;
+    display: block;
+    margin: 12px auto;
+  }
+  .flight-help {
+    display: block;
+  }
+  .flight-help::before {
+    content: "";
+  }
+  .flight-board {
+    height: clamp(238px, 38dvh, 355px);
+  }
+}
+@media (max-width: 355px) {
+  .flight-bar {
+    gap: 4px;
+  }
+  .flight-score svg {
+    display: none;
+  }
+  .flight-options .action {
+    padding-inline: 10px;
+  }
+  .flight-options label,
+  .flight-options a {
+    margin-right: 0;
+    font-size: 13px;
+  }
+  .flight-note {
+    font-size: 9px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .paper-route {
+    max-height: 99dvh;
+    width: min(98vw, 785px);
+  }
+  .flight-inner {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 0 12px 10px;
+  }
+  .flight-bar {
+    grid-column: 1 / -1;
+    padding: 5px 0;
+  }
+  .flight-bar h2 {
+    font-size: 24px;
+  }
+  .flight-board {
+    grid-column: 1;
+    grid-row: 2/6;
+    height: calc(94dvh - 62px);
+  }
+  .flight-options,
+  .lane-buttons {
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .flight-options {
+    flex-flow: row wrap;
+  }
+  .flight-guide {
+    margin: 4px auto;
+    font-size: 14px;
+  }
+  .flight-help {
+    display: block;
+  }
+  .flight-help::before {
+    content: "";
+  }
+  .postmarks {
+    padding: 0;
+  }
+  .flight-options .action,
+  .lane-buttons button {
+    min-height: 40px;
+    width: 100%;
+  }
+  .lane-buttons {
+    flex-direction: row;
+  }
+  .lane-buttons span,
+  .flight-note {
+    display: none;
+  }
+  .lane-buttons button {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-route[open] {
+    animation: flight-in 0.42s cubic-bezier(0.21, 0.81, 0.19, 1);
+  }
+  .postmarks span {
+    transition: background-color 0.2s;
+  }
+  .air-postcard {
+    animation: post 0.45s cubic-bezier(0.29, 1.52, 0.56, 1);
+  }
+  @keyframes flight-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.95);
+    }
+  }
+  @keyframes post {
+    from {
+      opacity: 0;
+      transform: rotate(5deg) scale(0.75);
+    }
+  }
+}

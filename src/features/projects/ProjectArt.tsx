@@ -1,4 +1,5 @@
 import { screens } from "./screens";
+import { Preview } from "./Preview";
 
 /* Decorative, self-contained scenes. No SVG IDs so the same art can appear twice. */
 const ink = "#183068";
@@ -466,24 +467,30 @@ const scenes: Record<string, () => JSX.Element> = {
   "poppi-over-the-edge": Poppi,
 };
 
-export function ProjectArt({ id, className, lazy }: { id: string; className?: string; lazy?: boolean }) {
+export function ProjectArt({
+  id,
+  className,
+  lazy,
+  showScreens,
+}: {
+  id: string;
+  className?: string;
+  lazy?: boolean;
+  showScreens?: boolean;
+}) {
   const gallery = screens[id];
-  if (gallery)
+  const Scene = scenes[id];
+  if (gallery && (showScreens || !Scene))
     return (
-      <span className={`${className || ""} screen-art art-${id}`} aria-hidden="true">
+      <span
+        className={`${className || ""} screen-art art-${id} ${gallery[0].width / gallery[0].height > 0.73 ? "art-wide" : ""}`}
+        aria-hidden="true"
+      >
         {gallery.slice(0, 2).map((screen) => (
-          <img
-            key={screen.src}
-            src={screen.preview ?? screen.src}
-            alt=""
-            loading={lazy ? "lazy" : "eager"}
-            decoding="sync"
-            draggable={false}
-          />
+          <Preview key={screen.src} screen={screen} defer={lazy} />
         ))}
       </span>
     );
-  const Scene = scenes[id];
   return (
     <svg className={className} viewBox="0 0 400 184" aria-hidden="true" focusable="false">
       {Scene && <Scene />}

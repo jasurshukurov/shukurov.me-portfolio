@@ -1,0 +1,167 @@
+/* Art direction for the 1200 × 630 link cards, outside the runtime bundle. */
+.sharing {
+  height: 630px;
+  overflow: hidden;
+  position: relative;
+  padding: 58px 70px;
+  isolation: isolate;
+  letter-spacing: -0.04em;
+}
+.sharing header {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  font: 650 26px "DM Sans";
+  letter-spacing: -0.04em;
+}
+.sharing header small {
+  margin-left: auto;
+  font:
+    500 22px ui-monospace,
+    monospace;
+  letter-spacing: -0.025em;
+}
+.sharing > h1 {
+  font:
+    400 105px/1.05 Anton,
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 48px 0 0;
+}
+.projects-card {
+  --ink: #f7f8f2;
+  background: #161c18;
+  color: var(--ink);
+}
+.projects-card > h1 {
+  color: #d3ff33;
+  font-size: 96px;
+  margin-top: 40px;
+}
+.projects-card section {
+  display: flex;
+  gap: 22px;
+  margin: 64px auto 0;
+  justify-content: center;
+}
+.projects-card img {
+  border-radius: 37px;
+  border: 5px solid #181b20;
+  box-shadow:
+    0 0 0 2px #989f95,
+    0 12px 60px #0009;
+  width: 246px;
+  height: auto;
+  align-self: start;
+}
+.projects-card img:nth-child(1) {
+  transform: translateY(37px) rotate(-9deg);
+}
+.projects-card img:nth-child(2) {
+  transform: rotate(-3deg);
+}
+.projects-card img:nth-child(3) {
+  transform: rotate(3deg);
+}
+.projects-card img:nth-child(4) {
+  transform: translateY(37px) rotate(9deg);
+}
+.scholar-card {
+  --ink: #102c55;
+  color: var(--ink);
+  background: #f7f8f2;
+}
+.scholar-card section {
+  display: flex;
+  gap: 28px;
+  margin-top: 46px;
+}
+.scholar-card article {
+  flex: 1;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #e0edff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.scholar-card article + article {
+  background: #d9f4e6;
+}
+.scholar-card article svg {
+  width: 240px;
+  height: 174px;
+  margin: 3px auto;
+}
+.scholar-card article div {
+  padding: 0 30px 27px;
+}
+.scholar-card article small {
+  font:
+    550 18px ui-monospace,
+    monospace;
+}
+.scholar-card article h2 {
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 1.15;
+  margin-top: 7px;
+}
+.resume-card {
+  background: #e0ecff;
+  --ink: #14356a;
+  color: var(--ink);
+}
+.resume-card > h1 {
+  margin-top: 58px;
+  font-size: 106px;
+  max-width: 545px;
+}
+.resume-card > p {
+  font-size: 35px;
+  letter-spacing: -0.045em;
+  margin: 20px 0 0;
+}
+.resume-card > strong {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 25px;
+  margin-top: 56px;
+}
+.resume-card > strong svg {
+  width: 34px;
+  height: 34px;
+}
+.resume-card .sheet {
+  --ink: #191b14;
+  color: var(--ink);
+  position: absolute;
+  left: 610px;
+  top: 164px;
+  margin: 0;
+  width: 834px;
+  transform-origin: left top;
+  transform: rotate(-4deg) scale(0.61);
+  box-shadow: 0 32px 120px #1b448229;
+}
+.photos-card {
+  background: #eff2e6;
+}
+.photos-card > h1 {
+  margin-top: 36px;
+  font-size: 86px;
+}
+.photos-card section {
+  display: flex;
+  gap: 15px;
+  margin-top: 38px;
+  align-items: flex-start;
+}
+.photos-card img {
+  border-radius: 14px;
+  height: 309px;
+  width: auto;
+  box-shadow: 0 6px 19px #13242813;
+}

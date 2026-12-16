@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiArrowRight, FiSearch, FiX } from "react-icons/fi";
 import { ProjectItem } from "./data/projects";
+import { matchPapers, paperLink, type Paper } from "./data/research";
 import { suggestProjects } from "./search";
 import { ProjectArt } from "./features/projects/ProjectArt";
 import { AppName, directory, matchApps } from "./directory";
@@ -18,8 +19,8 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
   const input = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(-1);
-  const items: (ProjectItem | AppName)[] = home
-    ? [...matchApps(query).slice(0, 2), ...suggestProjects(query)].slice(0, 4)
+  const items: (ProjectItem | AppName | Paper)[] = home
+    ? [...matchApps(query).slice(0, 2), ...matchPapers(query), ...suggestProjects(query)].slice(0, 4)
     : [];
   const open = expanded && items.length > 0;
 
@@ -42,6 +43,7 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
         return;
       e.preventDefault();
       input.current?.focus();
+      setExpanded(true);
       input.current?.select();
     };
     window.addEventListener("keydown", shortcut);
@@ -58,10 +60,10 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
     onChange(text);
   }
 
-  function choose(item: ProjectItem | AppName) {
+  function choose(item: ProjectItem | AppName | Paper) {
     close();
-    input.current?.blur();
     if (typeof item === "string") location.assign(directory[item].path);
+    else if ("bibKey" in item) location.assign(paperLink(item));
     else onOpen(item);
   }
 
@@ -76,7 +78,6 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
         if (open && items[active]) choose(items[active]);
         else {
           close();
-          input.current?.blur();
           onSubmit();
         }
       }}
@@ -100,7 +101,6 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
           aria-activedescendant={open && items[active] ? "match-" + active : undefined}
           value={query}
           onChange={(e) => change(e.target.value)}
-          onFocus={() => setExpanded(true)}
           onClick={() => setExpanded(true)}
           onBlur={close}
           onKeyDown={(e) => {
@@ -162,6 +162,14 @@ export default function SearchBox({ query, home, onChange, onOpen, onSubmit }: P
                   <>
                     <Glyph name={p} />
                     <span>{directory[p].label}</span>
+                  </>
+                ) : "bibKey" in p ? (
+                  <>
+                    <Glyph name="scholar" />
+                    <span className="paper-suggestion">
+                      <small>arXiv · {p.id}</small>
+                      {p.title}
+                    </span>
                   </>
                 ) : (
                   <>

@@ -1,18 +1,30 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiArrowDown, FiGrid, FiMoon, FiSearch, FiSun } from "react-icons/fi";
+import {
+  FiArrowRight,
+  FiArrowDown,
+  FiFileText,
+  FiGrid,
+  FiImage,
+  FiMoon,
+  FiPlay,
+  FiSearch,
+  FiSun,
+} from "react-icons/fi";
 import { BsDice5, BsGithub } from "react-icons/bs";
 import { useTheme } from "./shared/theme/ThemeContext";
 import { directory, appPaths, appUrl, findApp, profile } from "./directory";
-import { Ask, Resume } from "./Extras";
 import { useCelebration } from "./features/layout/Celebration";
 import Doodle from "./features/layout/Doodle";
-import { Launcher, Shortcuts, Images, Stack } from "./Apps";
+import { Launcher, Shortcuts, Stack } from "./Apps";
+import { screenNumber } from "./features/projects/screens";
+import { matchTrick, tricks, tryTrick, type Trick } from "./features/play/shortcuts";
 
 import Logo from "./features/layout/logo";
 import { ProjectCard, ProjectDialog } from "./features/projects/Projects";
 import { PROJECTS, PROJECT_CATEGORIES, getFeaturedProjects, ProjectItem } from "./data/projects";
 import SearchBox from "./SearchBox";
 import { searchProjects } from "./search";
+import { matchPapers, paperLink } from "./data/research";
 import "./shared/theme/global.css";
 import "./portfolio.css";
 
@@ -21,6 +33,13 @@ const Wiki = lazy(() => import("./Wiki"));
 const Mail = lazy(() => import("./Mail"));
 const Maps = lazy(() => import("./Maps"));
 const Stage = lazy(() => import("./Stage"));
+const Resume = lazy(() => import("./features/profile/Resume"));
+const Scholar = lazy(() => import("./features/profile/Scholar"));
+const Ask = lazy(() => import("./Extras"));
+const Images = lazy(() => import("./features/projects/Images"));
+const PaperRoute = lazy(() => import("./features/play/PaperRoute"));
+const Retro = lazy(() => import("./features/play/Retro"));
+const Guide = lazy(() => import("./features/play/Guide"));
 const categories = [{ slug: "all", label: "All" }, ...PROJECT_CATEGORIES];
 const featured = getFeaturedProjects();
 
@@ -29,13 +48,16 @@ function readRoute() {
   const path = window.location.pathname;
   const app = appPaths.get(path === "/index.html" ? "/" : path.replace(/\/$/, "") || "/");
   const home = app === "search";
+  const project = app && PROJECTS.find((p) => p.id === params.get("project"));
   return {
     home,
     app: app ?? "search",
     missing: !app,
     query: home ? history.state?.draft || "" : (params.get("q") ?? "").slice(0, 100),
     category: categories.find((c) => c.slug === params.get("category"))?.slug ?? "all",
-    project: PROJECTS.find((p) => p.id === params.get("project")),
+    project,
+    egg: home && !project ? params.get("egg") : null,
+    screen: project ? screenNumber(project.id, params.get("screen")) : null,
   };
 }
 
@@ -50,10 +72,13 @@ export default function App() {
   const { celebrate, celebration } = useCelebration();
   const { darkMode, toggleDarkMode } = useTheme();
   const [route, setRoute] = useState(readRoute);
+  const [guide, setGuide] = useState(false);
+  const [quiet, setQuiet] = useState(false);
   const { home, app, missing, query, category, project } = route;
   const lab = app === "lab";
   const projects = app === "projects";
   const heading = useRef<HTMLHeadingElement>(null);
+  const cardOrigin = useRef<DOMRect>();
   const lastLucky = useRef<string>();
   const visible = home ? featured : searchProjects(query, category);
 
@@ -66,9 +91,13 @@ export default function App() {
   useEffect(() => {
     const page = missing
       ? "Page not found"
-      : (project?.title ?? (home ? "Software portfolio" : directory[app].label));
+      : route.egg === "flight"
+        ? "Paper Route"
+        : route.egg === "1998"
+          ? "1998 Edition"
+          : (project?.title ?? (home ? "Software portfolio" : directory[app].label));
     document.title = page + " · Jasur Shukurov";
-  }, [home, missing, project, app]);
+  }, [home, missing, project, app, route.egg]);
 
   function showResults(text = "", filter = "all", replace = false) {
     const url = resultsUrl(text, filter);
@@ -79,48 +108,76 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (home && new URLSearchParams(location.search).get("egg") === "roll") {
-      playEgg("roll");
+    const egg = tricks.find((trick) => trick.key === route.egg)?.key;
+    if (egg && egg !== "flight" && egg !== "1998") {
       history.replaceState(null, "", "/");
+      setRoute(readRoute());
+      runTrick(egg);
     }
-  }, [home]);
+  }, [route.egg]);
 
-  function playEgg(egg: "roll" | "tilt" | "blink") {
-    const el = document.querySelector<HTMLElement>(".search-home")!;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (egg === "blink") {
-      el.animate([{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], { duration: 850, iterations: 2 });
-    } else {
-      const spin = egg === "roll";
-      el.animate(
-        [
-          { transform: "none" },
-          { transform: spin ? "rotate(180deg) scale(.58)" : "rotate(4deg)" },
-          { transform: spin ? "rotate(360deg)" : "none" },
-        ],
-        { duration: spin ? 1300 : 2400, easing: "ease-in-out" },
-      );
+  useEffect(() => {
+    if (missing || route.egg === "1998") return;
+    const shortcuts = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.repeat ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (event.key === "Escape") setQuiet(false);
+      if (
+        event.key !== "?" ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest("input,textarea,select,[contenteditable]"))
+      )
+        return;
+      event.preventDefault();
+      setGuide(true);
+    };
+    document.addEventListener("keydown", shortcuts);
+    return () => document.removeEventListener("keydown", shortcuts);
+  }, [missing, route.egg]);
+
+  function openSurprise(egg: "flight" | "1998") {
+    history.pushState({ fromHome: true }, "", "/?egg=" + egg);
+    setRoute(readRoute());
+  }
+  function closeSurprise() {
+    if (history.state?.fromHome) history.back();
+    else {
+      history.replaceState(null, "", "/");
+      setRoute(readRoute());
     }
+  }
+
+  function runTrick(egg: Trick) {
+    if (egg === "flight" || egg === "1998") openSurprise(egg);
+    else if (egg === "goal") celebrate();
+    else if (matchMedia("(prefers-reduced-motion: reduce)").matches) setQuiet(true);
+    else tryTrick(egg);
   }
 
   function submit() {
     if (home) {
       const text = query.toLowerCase().trim();
-      if (/^go+al!*$/.test(text) || text === "konami code") {
+      if (/^(\?|help|shortcuts|secrets?|easter eggs?)$/.test(text)) {
         editQuery("");
-        celebrate();
+        setGuide(true);
         return;
       }
-      const egg = /^(do a )?barrel roll$|^z or r twice$/.test(text)
-        ? "roll"
-        : /^(askew|tilt)$/.test(text)
-          ? "tilt"
-          : /^(blink html|blink tag|<blink>)$/.test(text)
-            ? "blink"
-            : undefined;
+      const egg = matchTrick(text);
       if (egg) {
         editQuery("");
-        playEgg(egg);
+        runTrick(egg);
+        return;
+      }
+      const papers = matchPapers(text);
+      if (papers.length === 1 && !searchProjects(text, "all").length) {
+        location.assign(paperLink(papers[0]));
         return;
       }
       const target = findApp(text);
@@ -147,18 +204,25 @@ export default function App() {
     setRoute(readRoute());
   }
 
-  function openProject(item: ProjectItem) {
+  function openProject(item: ProjectItem, index: number | null = null, origin?: DOMRect) {
+    cardOrigin.current = origin;
     const url = new URL(location.href);
     url.searchParams.set("project", item.id);
+    if (index === null) url.searchParams.delete("screen");
+    else url.searchParams.set("screen", String(index + 1));
     if (project) history.replaceState(history.state, "", url);
     else history.pushState({ ...history.state, fromList: true }, "", url);
     setRoute(readRoute());
   }
 
   function closeProject() {
+    cardOrigin.current = undefined;
     if (history.state?.fromList) history.back();
     else {
-      history.replaceState(null, "", projects ? resultsUrl(query, category) : appUrl(app));
+      const url = new URL(location.href);
+      url.searchParams.delete("project");
+      url.searchParams.delete("screen");
+      history.replaceState(null, "", url);
       setRoute(readRoute());
       requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
     }
@@ -177,6 +241,18 @@ export default function App() {
     openProject(item);
   }
 
+  if (route.egg === "1998")
+    return (
+      <Suspense
+        fallback={
+          <div role="status" className="loading">
+            Dialing…
+          </div>
+        }
+      >
+        <Retro onClose={closeSurprise} />
+      </Suspense>
+    );
   if (missing)
     return (
       <main className="missing">
@@ -204,8 +280,14 @@ export default function App() {
         </a>
         {home && (
           <div className="identity">
-            Jasur Shukurov<small>Software engineer</small>
+            Jasur Shukurov<small>Senior software engineer</small>
           </div>
+        )}
+        {home && (
+          <a className="resume-head" href="/resume" aria-label="Résumé" title="Résumé">
+            <FiFileText aria-hidden="true" />
+            <span>Résumé</span>
+          </a>
         )}
         {home && (
           <a className="github-head" href={profile.github} aria-label="GitHub profile">
@@ -221,7 +303,7 @@ export default function App() {
             Projects
           </a>
         )}
-        <Launcher />
+        <Launcher onGuide={() => setGuide(true)} />
         <button
           type="button"
           className="icon theme-toggle"
@@ -260,7 +342,18 @@ export default function App() {
                 <div className="search-home">
                   <h1>
                     <span className="sr-only">Jasur Shukurov’s portfolio</span>
-                    <Doodle />
+                    <button
+                      type="button"
+                      className="doodle-play"
+                      aria-label="Play Paper Route"
+                      aria-haspopup="dialog"
+                      onClick={() => openSurprise("flight")}
+                    >
+                      <Doodle />
+                      <span>
+                        <FiPlay aria-hidden="true" /> Play Paper Route
+                      </span>
+                    </button>
                   </h1>
                   {search}
                   <div className="actions">
@@ -287,6 +380,7 @@ export default function App() {
           {app === "maps" && <Maps />}
           {app === "chat" && <Ask />}
           {app === "resume" && <Resume />}
+          {app === "scholar" && <Scholar />}
           {app === "drive" && <Drive onOpen={openProject} />}
           {app === "stack" && <Stack onOpen={openProject} />}
           {app === "images" && <Images onOpen={openProject} />}
@@ -308,6 +402,9 @@ export default function App() {
                     <span className="count" role="status">
                       {visible.length} {visible.length === 1 ? "project" : "projects"}
                     </span>
+                    <a href="/photos" className="gallery-link">
+                      <FiImage aria-hidden="true" /> Images
+                    </a>
                   </div>
                   <div className="filters" role="group" aria-label="Filter by category">
                     {categories.map((c) => (
@@ -324,8 +421,14 @@ export default function App() {
               )}
               {visible.length > 0 ? (
                 <div className="grid">
-                  {visible.map((p) => (
-                    <ProjectCard key={p.id} project={p} lazy={home} onOpen={() => openProject(p)} />
+                  {visible.map((p, i) => (
+                    <ProjectCard
+                      key={p.id}
+                      project={p}
+                      lazy={home}
+                      lead={home && i === 0}
+                      onOpen={(rect) => openProject(p, null, rect)}
+                    />
                   ))}
                 </div>
               ) : (
@@ -346,14 +449,40 @@ export default function App() {
         <span>© {new Date().getFullYear()} Jasur Shukurov</span>
         <a href={"mailto:" + profile.email}>{profile.email}</a>
         <a href={profile.github}>GitHub</a>
+        <a href={profile.linkedin}>LinkedIn</a>
+        <a href="/resume">Résumé</a>
+        <a href="/scholar">Research</a>
         <a href={profile.github + "/shukurov.me-portfolio"}>Site source</a>
         <a href="/credits.txt">Credits &amp; GPL‑3.0</a>
         <a href={home ? "#top" : "/"}>{home ? "Back to top ↑" : "Home ↗"}</a>
       </footer>
       {celebration}
+      {quiet && !celebration && (
+        <div role="status" className="goal quiet">
+          <span>Reduced motion is on.</span>
+          <a href="/?egg=1998">Try 1998</a>
+          <button type="button" aria-label="Dismiss motion notice" onClick={() => setQuiet(false)}>
+            ×
+          </button>
+        </div>
+      )}
+      {guide && (
+        <Suspense fallback={null}>
+          <Guide onClose={() => setGuide(false)} />
+        </Suspense>
+      )}
+      {route.egg === "flight" && (
+        <Suspense fallback={null}>
+          <PaperRoute onClose={closeSurprise} />
+        </Suspense>
+      )}
       {project && (
         <ProjectDialog
           project={project}
+          origin={cardOrigin.current}
+          index={route.screen}
+          onScreen={(index) => openProject(project, index)}
+          fromImages={app === "images"}
           onClose={closeProject}
           onNext={() => step(1)}
           onPrevious={() => step(-1)}

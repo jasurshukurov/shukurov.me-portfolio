@@ -68,6 +68,11 @@ const chapters = [
           Readers who just sat up straighter have successfully completed the demo without installing anything.
         </p>
         <p>
+          One <a href="/scholar#shukurov2024accessibility">accessibility preprint</a> describes how a phone
+          can read a sign aloud or signal a nearby object through vibration. A second paper explores{" "}
+          <a href="/scholar#shukurov2024patternrank">compression for Android backups</a>.
+        </p>
+        <p>
           Other projects use speech as input. A project called{" "}
           <a href="/projects?project=gen-ai-avatars">Gen AI Avatars</a> uses the timing of spoken sounds to
           animate a face. The visible mouth shape that corresponds to a sound is called a <em>viseme</em>. Try
@@ -103,6 +108,10 @@ const chapters = [
         <li>
           Search for <a href="/?egg=roll">do a barrel roll</a> to test the aerodynamic properties of a web
           page.
+        </li>
+        <li>
+          The paper plane above Shukurov’s name has a <a href="/?egg=flight">daily mail route</a>. Finishing
+          the trip leaves a receipt in the fictional inbox.
         </li>
         <li>
           In <a href="/projects?project=football-quiz">Football Quiz</a>, recognizing a team’s shirt is

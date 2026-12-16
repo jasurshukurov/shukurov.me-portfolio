@@ -22,8 +22,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     const update = () => setSystem(media.matches);
+    const sync = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) setChoice(preference());
+    };
     media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    window.addEventListener("storage", sync);
+    return () => {
+      media.removeEventListener("change", update);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useLayoutEffect(() => {
