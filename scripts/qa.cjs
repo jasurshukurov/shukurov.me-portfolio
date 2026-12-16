@@ -105,6 +105,26 @@ async function exercise(engine, width, height, mobile) {
       if ((await toggle.getAttribute("aria-pressed")) !== String(dark)) await toggle.click();
       await page.locator('html[data-theme="' + (dark ? "dark" : "light") + '"]').waitFor();
     }
+    async function checkCover(cover, project) {
+      await cover.scrollIntoViewIfNeeded();
+      const images = cover.locator(".art-" + project.id + " img");
+      assert.equal(await images.count(), 2, project.title + " is missing its card previews");
+      await cover.locator("img[src]").nth(1).waitFor();
+      const sources = await images.evaluateAll(async (nodes) =>
+        Promise.all(
+          nodes.map(async (img) => {
+            await img.decode();
+            const box = img.getBoundingClientRect();
+            const frame = img.parentElement.getBoundingClientRect();
+            const width = Math.min(box.right, frame.right) - Math.max(box.left, frame.left);
+            const height = Math.min(box.bottom, frame.bottom) - Math.max(box.top, frame.top);
+            return width > 0 && height > 0 && img.naturalWidth > 0 ? img.currentSrc : "";
+          }),
+        ),
+      );
+      assert.ok(sources.every(Boolean), project.title + " has an invisible preview");
+      assert.notEqual(sources[0], sources[1], project.title + " repeats a preview");
+    }
 
     async function inspect(label) {
       await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -157,6 +177,25 @@ async function exercise(engine, width, height, mobile) {
       await inspect("home");
       const titles = await cards.locator("h2").allTextContents();
       assert.deepEqual(titles.map((t) => t.trim()).sort(), [...featured].sort());
+      await page.goto(origin + "/#earlier-projects");
+      await page.reload();
+      await page.waitForFunction(() => {
+        const section = document.getElementById("earlier-projects")?.getBoundingClientRect();
+        return section && section.top < innerHeight && section.bottom > 0;
+      });
+      const earlier = PROJECTS.filter((project) => !project.featured);
+      const covers = page.locator("#earlier-projects .project-cover");
+      assert.equal(await covers.count(), earlier.length);
+      for (const [i, project] of earlier.entries()) await checkCover(covers.nth(i), project);
+      await inspect("earlier-projects");
+      await covers.last().focus();
+      await press("Enter");
+      await dialog.locator(".screen-view img").waitFor();
+      assert.equal(param("project"), earlier.at(-1).id);
+      assert.equal(param("screen"), "1");
+      await press("Escape");
+      await closed();
+      assert.ok(await covers.last().evaluate((el) => el.matches(":focus")), "Restore focus to the cover");
     });
 
     await check("search", async () => {
@@ -221,7 +260,7 @@ async function exercise(engine, width, height, mobile) {
       await inspect("empty");
       await page.locator(".empty button").click();
       assert.equal(url().search, "");
-      await cards.first().locator("button[aria-haspopup=dialog]").first().click();
+      await cards.first().locator("h2 button").click();
       await dialog.waitFor();
       const first = param("project");
       assert.ok(first);
@@ -251,9 +290,18 @@ async function exercise(engine, width, height, mobile) {
       const repos = PROJECTS.map((p) => p.repository);
       for (let i = 0; i < repos.length; i++) {
         const card = cards.nth(i);
+        const cover = card.locator(".project-cover");
+        await checkCover(cover, PROJECTS[i]);
+        if (i === 7) await inspect("older-cards");
+        await cover.click();
+        await dialog.locator(".screen-view img").waitFor();
+        assert.equal(param("project"), PROJECTS[i].id);
+        assert.equal(param("screen"), "1");
+        await press("Escape");
+        await closed();
         if (i === 3)
           assert.equal(await card.locator(".play-now").getAttribute("href"), "https://footballtrivia.app/");
-        await card.locator("button").click();
+        await card.locator("h2 button").click();
         await dialog.waitFor();
         const source = dialog.locator('a[href^="https://github.com/"]');
         assert.equal(await source.getAttribute("href"), "https://github.com/jasurshukurov/" + repos[i]);

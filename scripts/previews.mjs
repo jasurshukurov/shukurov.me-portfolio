@@ -4,6 +4,9 @@ import { copyFile } from "node:fs/promises";
 import { origin, previewPage } from "./build-preview.mjs";
 import { profile } from "../src/directory.ts";
 import { papers } from "../src/data/research.ts";
+import { getFeaturedProjects } from "../src/data/projects.ts";
+
+const featured = getFeaturedProjects().map((project) => project.id);
 
 const browser = await chromium.launch({ timeout: 90000 });
 try {
@@ -31,14 +34,20 @@ try {
       )
       .first()
       .waitFor();
-    if (name === "photos") {
+    if (name === "projects") {
+      for (const id of featured) {
+        const cover = page.locator(`.project-card .art-${id}`);
+        await cover.scrollIntoViewIfNeeded();
+        await cover.locator("img[src]:first-child").waitFor();
+      }
+    } else if (name === "photos") {
       await page.locator(".photo-frame").nth(11).scrollIntoViewIfNeeded();
       await page.locator(".photo-frame").nth(11).locator("img[src]").waitFor();
       await page.evaluate(() => window.scrollTo(0, 0));
     }
     await page.addStyleTag({ path: "scripts/previews.css" });
     await page.evaluate(
-      ({ name, profile, papers }) => {
+      ({ name, profile, papers, featured }) => {
         const frame = document.createElement("main");
         frame.className = "sharing " + name + "-card";
         function add(parent, tag, text) {
@@ -55,7 +64,8 @@ try {
         if (name === "projects") {
           h1.textContent = "Selected work";
           const row = add(frame, "section");
-          for (const phone of document.querySelectorAll(".project-card .screen-art img:first-child")) {
+          for (const id of featured) {
+            const phone = document.querySelector(`.project-card .art-${id} img:first-child`);
             row.append(phone.cloneNode(true));
           }
           if (row.children.length !== 4) throw Error("Refresh the four featured apps in the sharing card.");
@@ -86,7 +96,7 @@ try {
         }
         document.body.replaceChildren(frame);
       },
-      { name, profile, papers },
+      { name, profile, papers, featured },
     );
     await capture("preview-" + name + ".png");
   }

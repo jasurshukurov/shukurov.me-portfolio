@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   FiArrowRight,
   FiArrowDown,
@@ -20,7 +20,7 @@ import { screenNumber } from "./features/projects/screens";
 import { matchTrick, tricks, tryTrick, type Trick } from "./features/play/shortcuts";
 
 import Logo from "./features/layout/logo";
-import { ProjectCard, ProjectDialog } from "./features/projects/Projects";
+import { ProjectCard, ProjectCover, ProjectDialog } from "./features/projects/Projects";
 import { PROJECTS, PROJECT_CATEGORIES, getFeaturedProjects, ProjectItem } from "./data/projects";
 import SearchBox from "./SearchBox";
 import { searchProjects } from "./search";
@@ -42,6 +42,7 @@ const Retro = lazy(() => import("./features/play/Retro"));
 const Guide = lazy(() => import("./features/play/Guide"));
 const categories = [{ slug: "all", label: "All" }, ...PROJECT_CATEGORIES];
 const featured = getFeaturedProjects();
+const earlier = PROJECTS.filter((project) => !project.featured);
 
 function readRoute() {
   const params = new URLSearchParams(window.location.search);
@@ -81,6 +82,13 @@ export default function App() {
   const cardOrigin = useRef<DOMRect>();
   const lastLucky = useRef<string>();
   const visible = home ? featured : searchProjects(query, category);
+
+  useLayoutEffect(() => {
+    // A cold visit can resolve the URL fragment before React mounts the project sections.
+    const id = location.hash.slice(1);
+    if (home && (id === "earlier-projects" || id === "work"))
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+  }, [home]);
 
   useEffect(() => {
     const sync = () => setRoute(readRoute());
@@ -205,7 +213,7 @@ export default function App() {
   }
 
   function openProject(item: ProjectItem, index: number | null = null, origin?: DOMRect) {
-    cardOrigin.current = origin;
+    if (!project) cardOrigin.current = origin;
     const url = new URL(location.href);
     url.searchParams.set("project", item.id);
     if (index === null) url.searchParams.delete("screen");
@@ -425,9 +433,9 @@ export default function App() {
                     <ProjectCard
                       key={p.id}
                       project={p}
-                      lazy={home}
+                      lazy={home || i >= 3}
                       lead={home && i === 0}
-                      onOpen={(rect) => openProject(p, null, rect)}
+                      onOpen={(rect, index) => openProject(p, index, rect)}
                     />
                   ))}
                 </div>
@@ -440,6 +448,27 @@ export default function App() {
                     Show all projects
                   </button>
                 </div>
+              )}
+              {home && earlier.length > 0 && (
+                <section id="earlier-projects" aria-labelledby="earlier-heading">
+                  <div className="heading">
+                    <h2 id="earlier-heading">Earlier projects</h2>
+                    <a href="/photos" className="view-all">
+                      All images <FiArrowRight aria-hidden="true" />
+                    </a>
+                  </div>
+                  <div className="earlier-grid">
+                    {earlier.map((p) => (
+                      <ProjectCover
+                        key={p.id}
+                        project={p}
+                        compact
+                        lazy
+                        onOpen={(rect) => openProject(p, 0, rect)}
+                      />
+                    ))}
+                  </div>
+                </section>
               )}
             </section>
           )}
@@ -482,7 +511,6 @@ export default function App() {
           origin={cardOrigin.current}
           index={route.screen}
           onScreen={(index) => openProject(project, index)}
-          fromImages={app === "images"}
           onClose={closeProject}
           onNext={() => step(1)}
           onPrevious={() => step(-1)}

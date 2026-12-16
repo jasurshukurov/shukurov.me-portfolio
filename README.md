@@ -28,7 +28,9 @@ Inspired by [gfolio](https://github.com/enjeck/gfolio) by Enjeck Cleopatra. The 
 
 ## Inside the gallery
 
-The [gallery](https://shukurov.me/photos) has 35 images across 12 projects. Filter by project or search the captions. Open one to swipe, step through the album with the arrow keys, or copy a [link to that exact frame](https://shukurov.me/photos?project=poppi-over-the-edge&screen=4). The grid uses small WebP previews. Full-size images load on demand.
+In [Projects](https://shukurov.me/projects), select a cover to open its album or the project title to see details and source code. The homepage also has a grid of [eight earlier projects](https://shukurov.me/#earlier-projects).
+
+The [gallery](https://shukurov.me/photos) has 35 images across 12 projects. Filter by project or search the captions. Open one to swipe, step through the album with the arrow keys, or copy a [link to that exact frame](https://shukurov.me/photos?project=poppi-over-the-edge&screen=4). The grids use small WebP previews. Full-size images load on demand.
 
 | Older project | Where the images came from |
 | --- | --- |

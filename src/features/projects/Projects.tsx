@@ -16,6 +16,52 @@ import { profile } from "../../directory";
 import { screens } from "./screens";
 import "./projects.css";
 
+function galleryLabels(id: string) {
+  const gallery = screens[id];
+  const count = gallery.length;
+  const kind = gallery.some((frame) => frame.source === "Sample output")
+    ? "examples"
+    : gallery.some((frame) => frame.source === "Offline UI preview")
+      ? "previews"
+      : "screenshots";
+  const full = count + " " + kind;
+  return { full, badge: kind === "screenshots" ? count : full };
+}
+
+export function ProjectCover({
+  project,
+  onOpen,
+  lazy,
+  compact,
+}: {
+  project: ProjectItem;
+  onOpen: (rect: DOMRect) => void;
+  lazy?: boolean;
+  compact?: boolean;
+}) {
+  const { full, badge } = galleryLabels(project.id);
+  return (
+    <button
+      className="project-cover"
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={`${project.title}. View ${full}`}
+      onClick={(event) => onOpen(event.currentTarget.getBoundingClientRect())}
+    >
+      <ProjectArt id={project.id} className="project-art" lazy={lazy} showScreens />
+      {compact ? (
+        <span className="cover-title">
+          {project.title} <FiMaximize2 aria-hidden="true" />
+        </span>
+      ) : (
+        <span className="frame-count" aria-hidden="true">
+          <FiImage /> {badge}
+        </span>
+      )}
+    </button>
+  );
+}
+
 export function ProjectCard({
   project,
   onOpen,
@@ -23,17 +69,13 @@ export function ProjectCard({
   lead,
 }: {
   project: ProjectItem;
-  onOpen: (rect?: DOMRect) => void;
+  onOpen: (rect?: DOMRect, index?: number) => void;
   lazy?: boolean;
   lead?: boolean;
 }) {
   return (
     <article className={lead ? "project-card lead-project" : "project-card"}>
-      <ProjectArt id={project.id} className="project-art" lazy={lazy && !lead} />
-      <span className="frame-count" aria-hidden="true">
-        <FiImage />
-        {screens[project.id].length}
-      </span>
+      <ProjectCover project={project} lazy={lazy && !lead} onOpen={(rect) => onOpen(rect, 0)} />
       <div className="project-card-copy">
         {lead && <div className="lead-platform">iPhone · Voice assistant</div>}
         <h2>
@@ -79,7 +121,6 @@ interface ProjectDialogProps {
   project: ProjectItem;
   origin?: DOMRect;
   index: number | null;
-  fromImages: boolean;
   onScreen: (index: number | null) => void;
   onClose: () => void;
   onNext: () => void;
@@ -91,7 +132,6 @@ export function ProjectDialog({
   project,
   origin,
   index,
-  fromImages,
   onScreen,
   onClose,
   onNext,
@@ -106,8 +146,8 @@ export function ProjectDialog({
       : base + "/photos?project=" + project.id + "&screen=" + (index + 1);
   const [copy, setCopy] = useState<{ link: string; success: boolean }>();
   const gallery = screens[project.id];
-  const galleryLabel =
-    gallery.length + (gallery[0].source?.toLowerCase().includes("output") ? " examples" : " screenshots");
+  const { full: label } = galleryLabels(project.id);
+  const visitedDetails = useRef(false);
   const screen = index === null ? undefined : gallery?.[index];
   const view = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -142,6 +182,7 @@ export function ProjectDialog({
 
   useLayoutEffect(() => {
     dialog.current!.scrollTop = 0;
+    if (!screen) visitedDetails.current = true;
     setCopy(undefined);
     if (previousId.current !== project.id) title.current?.focus({ preventScroll: true });
     previousId.current = project.id;
@@ -176,7 +217,7 @@ export function ProjectDialog({
       className={screen ? "project-dialog showing-screen" : "project-dialog"}
       onCancel={(event) => {
         event.preventDefault();
-        if (screen && !fromImages) toggleGallery();
+        if (screen && visitedDetails.current) toggleGallery();
         else onClose();
       }}
       onClick={(event) => {
@@ -319,12 +360,12 @@ export function ProjectDialog({
                 ref={view}
                 type="button"
                 onClick={toggleGallery}
-                aria-label={`View ${galleryLabel} of ${project.title}`}
+                aria-label={`View ${label} of ${project.title}`}
               >
                 <ProjectArt id={project.id} className="project-art" showScreens />
                 <span className="view-label">
                   <FiMaximize2 aria-hidden="true" />
-                  {galleryLabel}
+                  {label}
                 </span>
               </button>
             ) : (
